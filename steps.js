@@ -96,6 +96,15 @@
         const K = {EC: ["Tanpa layar", "Duduk tenang dengan mata tertutup. Menjadi kondisi acuan."], EO: ["Layar statis", "Mata terbuka menatap tanda silang yang diam di layar."], VID: ["Layar dinamis, pasif", "Menonton klip video Despicable Me tanpa berinteraksi."], TASK: ["Layar interaktif", "Mengerjakan tugas Contrast Change Detection dan harus merespons."]};
         vb(el).innerHTML = `<div class="four">${COND.map(k => `<div class="ccard" style="border-color:${KC[k]}"><div class="bh" style="color:${KC[k]}">${CN[k]}</div><div class="bp"><b>${K[k][0]}.</b> ${K[k][1]}</div></div>`).join("")}</div>
           <div class="note">Mata tertutup dan mata terbuka direkam di satu berkas (RestingState) dan dipisah memakai penanda waktu.</div>`;
+        const elU = vcard(V, "Urutan rekaman dalam satu sesi HBN");
+        const URUT = [["1", "<b>Resting State</b> — mata terbuka dan mata tertutup", "dipakai (mata tertutup + mata terbuka)"],
+          ["2–3", "Sequence Learning, lalu Symbol Search", ""], ["4", "Surround Suppression run 1", ""],
+          ["5", "Contrast Change Detection run 1", "dipakai (tugas kognitif)"], ["6", "Video 1", "*"],
+          ["7", "Contrast Change Detection run 2", ""], ["8", "Video 2", "*"], ["9", "Contrast Change Detection run 3", ""],
+          ["10", "Video 3", "*"], ["11", "Surround Suppression run 2", ""], ["12", "Video 4 — selalu menjadi video terakhir", ""]];
+        vb(elU).innerHTML = `<div class="tw"><table class="tbl"><thead><tr><th>Urutan</th><th style="text-align:left">Rekaman / kegiatan</th><th style="text-align:left">Di proyek ini</th></tr></thead><tbody>${URUT.map(([n, r, u]) =>
+          `<tr class="${u && u !== "*" ? "hl" : ""}"><td>${n}</td><td style="text-align:left;white-space:normal">${r}</td><td style="text-align:left;white-space:normal">${u === "*" ? "<span style='color:#6D28D9;font-weight:700'>bisa Despicable Me</span>" : u ? `<b style="color:#0B4F4A">${u}</b>` : "<span style='color:#A6AEBC'>tidak dipakai</span>"}</td></tr>`).join("")}</tbody></table></div>
+          <div class="note">Baris hijau = rekaman yang dipakai. Video Despicable Me (kondisi menonton video) adalah salah satu dari video 1–3: menurut protokol HBN, tiga video pertama diputar dalam urutan acak (urutannya tercatat di berkas <span class="mono">block_perm</span> tiap anak), sedangkan video terakhir selalu The Present. Jadi posisi video di sesi bisa berbeda antar-anak. Karena semua kegiatan direkam berurutan dalam satu sesi, efek urutan atau kelelahan tidak bisa sepenuhnya disingkirkan (lihat keterbatasan).</div>`;
         const el2 = vcard(V, "Posisi elektroda yang dianalisis");
         vb(el2).innerHTML = `<div class="headbox"><canvas></canvas><div class="info">Ada <b>129 kanal</b> di topi EEG. <b>38 kanal cincin</b> paling bawah (dekat wajah, telinga, leher) tidak dianalisis karena paling banyak terganggu otot dan gerakan. Sisanya <b>91 kanal</b> yang tampil di peta ini.<br><br>Titik hijau = kanal yang sedang dipilih: <b>${A.roiLab()}</b>. Kanal bisa diganti di langkah 1.4 atau tombol <b>Kanal</b> di atas.</div></div>`;
         A.headPicker($("canvas", el2), new Set(S.roi), null, {height: 300});
