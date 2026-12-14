@@ -27,7 +27,7 @@
   };
   const MIN_N = 20; // di bawah ini anak ditandai kualitas rendah
 
-  const S = {meta: null, psd: null, sid: "sub-NDARZT957CWG", roi: null, measure: "TBR", inclLow: true, anak: {}, F: []};
+  const S = {meta: null, psd: null, sid: "sub-NDARZT957CWG", roi: null, measure: "TBR", inclLow: true, rec: "rest", anak: {}, F: []};
   const short = sid => sid.replace("sub-NDAR", "");
 
   /* ---------- data ---------- */
@@ -38,10 +38,10 @@
     for (let i = 0; i < q.length; i++) p[i] = Math.pow(10, q[i] / sc);
     S.meta = meta; S.psd = p; S.F = Array.from({length: meta.nf}, (_, i) => meta.f0 + i * meta.df);
     S.chIdx = Object.fromEntries(meta.ch.map((c, i) => [c, i]));
-    try { const st = JSON.parse(localStorage.getItem("eeg4k") || "{}"); if (st.sid && meta.sids.includes(st.sid)) S.sid = st.sid; if (Array.isArray(st.roi) && st.roi.every(c => c in S.chIdx) && st.roi.length) S.roi = st.roi; if (st.measure && MEAS[st.measure]) S.measure = st.measure; if (typeof st.inclLow === "boolean") S.inclLow = st.inclLow; } catch (e) { /* abaikan */ }
+    try { const st = JSON.parse(localStorage.getItem("eeg4k") || "{}"); if (st.sid && meta.sids.includes(st.sid)) S.sid = st.sid; if (Array.isArray(st.roi) && st.roi.every(c => c in S.chIdx) && st.roi.length) S.roi = st.roi; if (st.measure && MEAS[st.measure]) S.measure = st.measure; if (typeof st.inclLow === "boolean") S.inclLow = st.inclLow; if (["rest", "VID", "TASK"].includes(st.rec)) S.rec = st.rec; } catch (e) { /* abaikan */ }
     if (!S.roi) S.roi = PRESET.Frontal.slice();
   }
-  function save() { try { localStorage.setItem("eeg4k", JSON.stringify({sid: S.sid, roi: S.roi, measure: S.measure, inclLow: S.inclLow})); } catch (e) { /* abaikan */ } }
+  function save() { try { localStorage.setItem("eeg4k", JSON.stringify({sid: S.sid, roi: S.roi, measure: S.measure, inclLow: S.inclLow, rec: S.rec})); } catch (e) { /* abaikan */ } }
   async function anak(sid = S.sid) {
     if (!S.anak[sid]) S.anak[sid] = await fetch(`./data/anak/${sid}.json`).then(r => r.json());
     return S.anak[sid];
