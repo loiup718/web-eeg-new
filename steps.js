@@ -117,9 +117,6 @@
         const el = vcard(V, `Berkas yang dipakai · ${A.short(K.sid)}`);
         const ext = (e, c) => `<span class="ext" style="background:${c}">${e}</span>`;
         vb(el).innerHTML = `<div class="files">${Object.entries(K.d.files).map(([k, f]) => `<div class="file" style="animation:pop .4s both">${ext(".set", "#E34948")} ${ext("_events.tsv", "#EDA100")}<div class="nm">${K.sid}_task-${f.file}</div><div class="ds">${f.n_ch} kanal · ${f.fs} Hz · ${fmt(f.dur, 1)} s · ${fmt(f.bytes / 1e6, 1)} MB</div><div class="ds">dipakai untuk: <b>${k === "rest" ? "mata tertutup + mata terbuka" : k === "VID" ? "video" : "tugas kognitif"}</b></div></div>`).join("")}</div>`;
-        const el2 = vcard(V, "Ukuran data mentah per berkas");
-        vb(el2).innerHTML = `<div class="three">${Object.entries(K.d.files).map(([k, f]) => `<div class="info"><div class="big" data-n="${f.n_ch * f.fs * f.dur}">0</div>angka di ${k === "rest" ? "RestingState" : k === "VID" ? "video" : "tugas"}</div>`).join("")}</div><div class="note">Semua langkah berikutnya meringkas jutaan angka ini menjadi beberapa angka per kondisi.</div>`;
-        $$("[data-n]", el2).forEach(x => L.tween(1100, t => x.textContent = thou(Math.round(t * x.dataset.n))));
       }},
     {t: "Penanda waktu (events)", lead: "Events adalah catatan \"detik ke sekian terjadi apa\", misalnya instruksi buka mata (kode 20) atau tutup mata (kode 30).",
       apa: "Di RestingState, instruksi buka dan tutup mata bergantian. Di video ada <span class='mono'>video_start</span> dan <span class='mono'>video_stop</span>. Di tugas ada awal blok dan awal tiap percobaan.",
