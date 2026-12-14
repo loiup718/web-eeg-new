@@ -84,12 +84,11 @@
   }
 
   /* ======================================================================= TAHAP 1 · DATA */
-  const T1 = {no: 1, short: "Data", title: "Data: 27 anak, 4 kondisi", desc: "Dataset HBN, berkas, penanda waktu, pemilihan kanal", c: "#00AA13", d: "#008A10", icon: A.ICON.data, child: true, steps: [
+  const T1 = {no: 1, short: "Data", title: "Data: 27 anak, 4 kondisi", desc: "Dataset HBN, berkas, penanda waktu, pemilihan kanal", c: "#0F766E", d: "#0B4F4A", icon: A.ICON.data, child: true, steps: [
     {t: "EEG dan dataset HBN", lead: "EEG merekam perubahan tegangan listrik kecil (µV) di kulit kepala akibat kerja bersama jutaan sel saraf. Data proyek ini dari dataset terbuka <b>Healthy Brain Network (HBN-EEG)</b>, OpenNeuro ds005508.",
       apa: "Dipakai <b>27 anak</b> usia 12–17 tahun. Setiap anak direkam dalam <b>empat kondisi</b>: mata tertutup, mata terbuka, menonton video, dan mengerjakan tugas kognitif. Rekaman memakai 128 elektroda ditambah acuan Cz (129 kanal), 500 sampel per detik.",
       kenapa: "Datanya terbuka dan satu anak menjalani semua kondisi, jadi kondisi bisa dibandingkan pada anak yang sama (desain <i>within-subject</i>). Perbedaan bawaan antar-anak tidak tercampur dengan efek kondisi.",
       cara: "Seperti memasang banyak mikrofon kecil di kepala: setiap mikrofon mendengar \"keramaian\" listrik di sekitarnya.",
-      formula: "Nyquist = fs / 2 = 500 / 2 = 250 Hz\nsetelah resample 250 Hz → Nyquist 125 Hz\nyang dianalisis hanya 1–40 Hz → tidak ada informasi yang hilang",
       kpis: [kp("27", "anak"), kp("129", "kanal, acuan Cz"), kp("500 Hz", "sampling rate"), kp("60 Hz", "listrik (rekam di AS)")],
       ref: "Healthy Brain Network EEG, Child Mind Institute · OpenNeuro ds005508.",
       viz(V) {
@@ -105,7 +104,6 @@
       apa: "Setiap rekaman terdiri dari <span class='mono'>.set</span> (sinyal dan header EEGLAB), <span class='mono'>_events.tsv</span> (daftar kejadian dan waktunya), <span class='mono'>_channels.tsv</span> (nama kanal), dan <span class='mono'>_eeg.json</span> (metadata: sampling rate, referensi, listrik).",
       kenapa: "Tanpa berkas penanda waktu kita tidak tahu kapan mata dibuka, ditutup, atau tugas dimulai. Berkas sinyal besar (±45–260 MB) sehingga web ini menyimpan hasil olahannya, bukan berkas mentahnya.",
       cara: ".set itu rekaman videonya, events.tsv itu daftar isi dengan menit ke berapa.",
-      formula: K => { const f = K.d.files.rest; return `${A.short(K.sid)} · RestingState:\n  n_kanal = ${f.n_ch}, fs = ${f.fs} Hz, durasi = ${fmt(f.dur, 1)} s\n  ukuran ≈ ${f.n_ch} × ${f.fs} × ${fmt(f.dur, 1)} × 4 byte = ${fmt(f.n_ch * f.fs * f.dur * 4 / 1e6, 1)} MB\n  ukuran berkas sebenarnya = ${fmt(f.bytes / 1e6, 1)} MB (selisih = header & info kanal)`; },
       kpis: K => Object.entries(K.d.files).map(([k, f]) => kp(`${fmt(f.dur, 0)} s`, `durasi ${k === "rest" ? "RestingState" : k === "VID" ? "video" : "tugas"}`)),
       viz(V, L, ph, K) {
         const el = vcard(V, `Berkas yang dipakai · ${A.short(K.sid)}`);
@@ -138,7 +136,6 @@
       apa: "Nilai daerah (ROI, <i>Region of Interest</i>) adalah rata-rata spektrum kanal yang dipilih. Spektrum dirata-rata dulu, baru dihitung daya pitanya. Semua langkah fitur dan statistik dihitung ulang setiap kali kanal diganti.",
       kenapa: "Theta frontal dikaitkan dengan kontrol kognitif dan memori kerja (Cavanagh & Frank, 2014). Kelemahannya: kanal frontal paling dekat dengan kedipan dan otot dahi, dan hanya 3 kanal sehingga lebih rentan noise. Karena itu hasil sentral dan rata-rata semua kanal dilaporkan sebagai pembanding.",
       cara: "Seperti memilih kursi penonton: duduk di depan panggung (frontal) atau di tengah (sentral) memberi suara yang sedikit berbeda.",
-      formula: "PSD_ROI(f) = (1/M) Σ PSD_kanal(f), M = jumlah kanal\n\nkalimat metode: Daerah frontal dipilih sebagai daerah\nutama (Fz, F3, F4 = EGI E11, E24, E124), ditetapkan\nsebelum analisis. Daerah sentral dan rata-rata semua\nkanal dianalisis sebagai pembanding.",
       kpis: () => [kp(S.roi.length, "kanal dipilih"), kp(A.roiName().split(" ")[0], "daerah")],
       ref: "Cavanagh & Frank (2014), dikutip dari Panduan. Pemetaan EGI → 10-20 perlu dicek ke tabel resmi EGI.",
       viz(V, L, ph, K, rerender) {
@@ -171,15 +168,14 @@
       Object.entries(f.segs).forEach(([kk, ss]) => ss.forEach(([a, b]) => { const bb = a + (b - a) * u; ctx.fillStyle = KC[kk]; ctx.fillRect(X(a), y, Math.max(1, X(bb) - X(a)), 22); }));
       ctx.font = UI.FONT(10.5, 600); ctx.fillStyle = C.mut; ctx.textAlign = "right"; ctx.fillText(`${fmt(f.dur, 0)} s`, w - r, y + 35); });
   }
-  const T2 = {no: 2, short: "Preprocessing", title: "Preprocessing: membersihkan sinyal", desc: "Potong, otot, filter, kanal buruk, referensi, ICA, jendela", c: "#EE2737", d: "#C8102E", icon: A.ICON.filter, child: true, steps: [
+  const T2 = {no: 2, short: "Preprocessing", title: "Preprocessing: membersihkan sinyal", desc: "Potong, otot, filter, kanal buruk, referensi, ICA, jendela", c: "#C2410C", d: "#8A2C08", icon: A.ICON.filter, child: true, steps: [
     {t: "Potong per kondisi", lead: "Rekaman panjang dipotong menjadi empat kondisi. <b>Satu detik setelah setiap instruksi dibuang</b>.",
       apa: "Blok mata tertutup: instruksi tutup + 1 s sampai penanda berikutnya (maks. 40 s). Blok mata terbuka: instruksi buka + 1 s (maks. 20 s). Video: <span class='mono'>video_start</span> sampai <span class='mono'>video_stop</span>. Tugas: percobaan pertama blok 1 sampai kejadian terakhir sebelum jeda.",
       kenapa: "Saat baru diberi instruksi anak masih bergerak membuka atau menutup mata, jadi sinyalnya belum mewakili kondisi. Jendela 2 detik nanti dibuat di dalam satu blok, tidak melintasi sambungan.",
       cara: "Seperti menggunting rekaman: bagian pembukaan dan transisi dibuang, isinya dikumpulkan per jenis.",
-      formula: K => { const f = K.d.files.rest, ev = f.events.filter(e => e[1].startsWith("instructed")), i = ev.findIndex(e => e[1] === "instructed_toCloseEyes"), a = ev[i][0], nx = ev[i + 1] ? ev[i + 1][0] : f.dur, t1 = Math.min(nx, a + 40, f.dur);
-        return `Blok mata tertutup pertama (${A.short(K.sid)}):\n  onset tutup = ${fmt(a, 2)} s, penanda berikutnya = ${fmt(nx, 2)} s\n  t₀ = ${fmt(a, 2)} + 1 = ${fmt(a + 1, 2)} s\n  t₁ = min(${fmt(nx, 2)} ; ${fmt(a + 40, 2)} ; ${fmt(f.dur, 1)}) = ${fmt(t1, 2)} s\n  durasi = ${fmt(t1 - a - 1, 2)} s ≥ 2 s → dipakai`; },
       kpis: K => COND.map(k => { const ss = K.d.files[kind(k)].segs[k]; return kp(`${fmt(ss.reduce((s, [a, b]) => s + b - a, 0), 0)} s`, `${CN[k].toLowerCase()} (${ss.length} blok)`); }),
       viz(V, L, ph, K) {
+        Cmp.step("2.1", V, L, K);
         const el = vcard(V, `Bagian yang dipakai · ${A.short(K.sid)}`, replay);
         vb(el).innerHTML = `<canvas></canvas>${legend(COND.map(k => [KC[k], CN[k]]))}<div class="note">Abu-abu = bagian rekaman yang tidak dipakai (pembukaan, transisi 1 s, jeda, bagian tugas lain).</div>`;
         L.tween(1200, u => timeline3($("canvas", el), K.d, u));
@@ -191,9 +187,9 @@
       apa: "Sinyal disaring 65–115 Hz, diambil amplitudo selubungnya, lalu di-log. Untuk setiap kanal dihitung skor z robust. Pada satu saat, jika ≥ 10% kanal punya z &gt; 4 (dirata-rata 0,25 s), saat itu ditandai <b>otot</b>. Jendela 2 detik yang menyentuh tanda otot dibuang di langkah 2.7.",
       kenapa: "Noise otot bisa membuat daya beta tampak besar padahal bukan dari otak, sehingga TBR jadi salah. Di 65–115 Hz hampir semua daya berasal dari otot, bukan gelombang otak yang diteliti.",
       cara: "Seperti ada orang batuk saat merekam suara: bagian itu ditandai agar tidak ikut dinilai.",
-      formula: "L = log10(selubung 65–115 Hz)\nz = (L − median L) / (1,4826 × MAD)   per kanal\nporsi(t) = jumlah kanal z > 4 / 90 kanal\notot bila rata-rata 0,25 s dari porsi ≥ 10%",
       kpis: K => Object.entries(K.d.files).map(([k, f]) => kp(P1(f.otot_pct), `waktu otot di ${k === "rest" ? "RestingState" : k === "VID" ? "video" : "tugas"}`)),
       viz(V, L, ph, K) {
+        Cmp.step("2.2", V, L, K);
         const el = vcard(V, "Porsi kanal yang \"tegang\" sepanjang waktu", fileSeg("rest"));
         vb(el).innerHTML = `<canvas></canvas>${legend([[C.orange, "porsi kanal z > 4", 1], [C.red, "batas 10%", 1], [alpha(C.red, .3), "ditandai otot"]])}`;
         const draw = k => { const f = K.d.files[k], y = f.otot_frac, t = y.map((_, i) => f.span[0] + i / 10);
@@ -209,16 +205,9 @@
       apa: "Di bawah 1 Hz ada pergeseran garis dasar (keringat, gerak kabel). Di atas 40 Hz ada otot dan listrik jala-jala 60 Hz. Filter FIR <i>zero-phase</i> (maju lalu mundur) dipakai supaya sinyal tidak bergeser waktu.",
       kenapa: "Yang dianalisis ada di 1–40 Hz, jadi gelombang otak tetap dipertahankan. Notch 60 Hz tidak perlu karena 60 Hz sudah di luar pita lolos.",
       cara: "Seperti saringan: ampas yang terlalu kasar dan terlalu halus ditahan, bagian yang dibutuhkan lewat.",
-      formula: K => { const f = K.d.files.rest.filter; return `FIR firwin (Hamming), zero-phase, 1–40 Hz\nContoh: rata-rata Fz, F3, F4, 10 s pertama blok pertama\n  offset DC     ${fmt(f.dc_before, 1)} µV → ${fmt(f.dc_after, 2)} µV\n  daya > 40 Hz  ${fmt(f.gt40_before, 3)} → ${fmt(f.gt40_after, 4)} µV²  (turun ${fmt(100 * (1 - f.gt40_after / f.gt40_before), 1)}%)\n  daya 1–40 Hz  ${fmt(f.band_before, 2)} → ${fmt(f.band_after, 2)} µV²  (tetap ${fmt(100 * f.band_after / f.band_before, 0)}%)`; },
       kpis: K => { const f = K.d.files.rest.filter; return [kp(`${fmt(100 * (1 - f.gt40_after / f.gt40_before), 0)}%`, "daya > 40 Hz dibuang"), kp(`${fmt(100 * f.band_after / f.band_before, 0)}%`, "daya 1–40 Hz tetap")]; },
       viz(V, L, ph, K) {
-        const el = vcard(V, "Sebelum vs sesudah filter (rata-rata kanal ROI)", condSeg("EC") + replay);
-        vb(el).innerHTML = `<canvas></canvas>${legend([["#9AA39E", "mentah (rata-rata dikurangi agar muat)", 1], [C.blue, "sesudah 1–40 Hz", 1]])}<div class="note" data-n></div>`;
-        const draw = k => { const r = A.snipSig(K.d, k, "raw"), f = A.snipSig(K.d, k, "filt"); if (!r) return;
-          const g = sigChart($("canvas", el), [{y: r.y, fs: r.fs, color: "#9AA39E", width: 1.1}, {y: f.y, fs: f.fs, color: C.blue, width: 1.7}], {height: 240});
-          $("[data-n]", el).innerHTML = `Cuplikan 4 detik ${CN[k].toLowerCase()} mulai detik ${fmt(r.t0, 1)}, rata-rata ${r.names.join(", ")}${r.fallback ? " (kanal pilihan tidak punya cuplikan sinyal; dipakai Fz, F3, F4)" : ""}. Getaran rapat pada garis abu-abu = noise frekuensi tinggi.`;
-          L.tween(1400, g.draw, x => x); };
-        draw("EC"); onSeg(el, "k", draw);
+        Cmp.step("2.3", V, L, K);
         const el2 = vcard(V, "Daya sebelum vs sesudah filter (Fz, F3, F4; 10 s)");
         vb(el2).innerHTML = "<canvas></canvas>";
         const fl = K.d.files.rest.filter, it = [["< 1 Hz", fl.lt1_before, fl.lt1_after], ["1–40 Hz", fl.band_before, fl.band_after], ["> 40 Hz", fl.gt40_before, fl.gt40_after]];
@@ -229,11 +218,9 @@
       apa: "Kanal buruk bila: SD &lt; 0,5 µV (datar), atau korelasi median dengan 6 tetangga terdekat r &lt; 0,4, atau z robust dari log SD &gt; 3 dengan r &lt; 0,7. Diperiksa 90 kanal (tanpa Cz, karena Cz masih acuan = 0).",
       kenapa: "Satu kanal rusak bisa mengotori semua kanal saat referensi rata-rata dihitung. Interpolasi tidak menambah informasi baru; itu hanya perkiraan agar susunan kanal tetap lengkap.",
       cara: "Seperti satu piksel mati di foto yang diisi dari warna piksel di sekelilingnya.",
-      formula: K => { const kk = K.d.files.rest.kanal, sc = kk.scatter, b = sc.find(x => x[4]) , g = sc.find(x => !x[4] && x[2] > .8);
-        const line = x => `  ${x[0].padEnd(5)} SD = ${fmt(x[3], 2)} µV, z = ${fmt(x[1], 2)}, r = ${fmt(x[2], 3)} → ${x[4] ? "BURUK → diinterpolasi" : "baik"}`;
-        return `RestingState ${A.short(K.sid)}: median log10 SD = ${fmt(kk.med_log_sd, 3)}, 1,4826 × MAD = ${fmt(kk.mad * 1.4826, 3)}\n${g ? line(g) : ""}\n${b ? line(b) : "  tidak ada kanal buruk"}\n  kanal buruk: ${kk.bad.join(", ") || "–"} (${kk.bad.length})`; },
       kpis: K => Object.entries(K.d.files).map(([k, f]) => kp(f.kanal.bad.length, `kanal buruk ${k === "rest" ? "RestingState" : k === "VID" ? "video" : "tugas"}`)),
       viz(V, L, ph, K) {
+        Cmp.step("2.4", V, L, K);
         const el = vcard(V, "Setiap titik = satu kanal", fileSeg("rest"));
         vb(el).innerHTML = `<div class="two"><canvas data-sc></canvas><canvas data-hd></canvas></div>${legend([[C.g, "baik"], [C.red, "buruk → diinterpolasi"]])}<div class="note">Kiri: sumbu x = z log SD (terlalu berisik di kanan), sumbu y = kemiripan dengan tetangga. Kanal di bawah garis r = 0,4 atau di kanan z = 3 dengan r &lt; 0,7 ditandai buruk.</div>`;
         const draw = k => { const sc = K.d.files[k].kanal.scatter;
@@ -249,9 +236,9 @@
       apa: "Data mentah memakai Cz sebagai acuan sehingga Cz selalu 0. Setelah referensi rata-rata, Cz punya nilai sendiri dan bisa dianalisis. Resample dilakukan setelah filter supaya tidak terjadi aliasing.",
       kenapa: "Tegangan selalu relatif terhadap acuan. Rata-rata semua kanal adalah acuan yang netral. 250 Hz sudah cukup karena yang dianalisis maksimal 40 Hz (Nyquist baru = 125 Hz).",
       cara: "Seperti mengukur tinggi semua orang dari rata-rata kelas, bukan dari satu orang tertentu.",
-      formula: K => { const r = K.d.files.rest.reref; return `Satu saat di RestingState, t = ${fmt(r.t, 2)} s, C = ${r.C} kanal:\n  rata-rata semua kanal μ = ${fmt(r.mu, 2)} µV\n${r.ch.slice(0, 4).map((c, i) => `  ${c.padEnd(3)} ${fmt(r.before[i], 2)} − (${fmt(r.mu, 2)}) = ${fmt(r.after[i], 2)} µV`).join("\n")}\nResample: ${thou(r.n500)} sampel × 250/500 = ${thou(r.n250)} sampel`; },
       kpis: K => [kp(`${K.d.files.rest.reref.C}`, "kanal dalam rata-rata"), kp("500 → 250", "sampel per detik")],
       viz(V, L, ph, K) {
+        Cmp.step("2.5", V, L, K);
         const r = K.d.files.rest.reref, el = vcard(V, `Tegangan 12 kanal pada t = ${fmt(r.t, 2)} s`, replay);
         vb(el).innerHTML = `<canvas></canvas>${legend([["#C9CFCB", "terhadap Cz (Cz = 0)"], [C.blue, "sesudah referensi rata-rata"]])}<div class="note">Semua batang bergeser sejauh μ = ${fmt(r.mu, 2)} µV, sehingga Cz kini punya nilai sendiri.</div>`;
         const ch = new Chart($("canvas", el), {height: 250, x: [-.6, r.ch.length - .4], y: extent(r.before.concat(r.after, [0]), .12), noxt: true, ylabel: "µV", ydec: 0});
@@ -261,11 +248,9 @@
       apa: "Karena HBN tidak punya kanal EOG khusus, dibuat EOG buatan dari kanal di sekitar mata: VEOG = (E8 + E25)/2 − (E126 + E127)/2, HEOG = E125 − E128. Komponen dibuang bila |r| ≥ 0,5 atau z ≥ 3, paling banyak 3 komponen. Metode: Infomax (dihitung dengan solver Picard).",
       kenapa: "Kedipan jauh lebih besar daripada gelombang otak dan frekuensinya sama-sama rendah, jadi tidak bisa dibuang dengan filter. ICA bukan kecerdasan buatan; ICA adalah metode statistik untuk memisahkan sumber sinyal.",
       cara: "Seperti memisahkan suara beberapa orang yang bicara bersamaan, lalu mematikan suara yang mengganggu.",
-      formula: K => { const ic = K.d.files.rest.ica, ord = ic.r.map((v, i) => i).sort((a, b) => ic.r[b] - ic.r[a]).slice(0, 4);
-        const m = ic.r.reduce((s, v) => s + v, 0) / ic.r.length;
-        return `RestingState ${A.short(K.sid)}: 20 komponen, rata-rata |r| = ${fmt(m, 3)}\n${ord.map(i => `  IC${i}  |r| = ${fmt(ic.r[i], 3)}  z = ${fmt(ic.z[i], 2)}  → ${ic.exclude.includes(i) ? "DIBUANG" : "dipertahankan"}`).join("\n")}`; },
       kpis: K => Object.entries(K.d.files).map(([k, f]) => kp(f.ica.exclude.length, `IC dibuang ${k === "rest" ? "RestingState" : k === "VID" ? "video" : "tugas"}`)),
       viz(V, L, ph, K) {
+        Cmp.step("2.6", V, L, K);
         const el = vcard(V, "Kemiripan tiap komponen dengan EOG", fileSeg("rest"));
         vb(el).innerHTML = `<canvas data-b></canvas>${legend([[C.red, "dibuang"], ["#C9CFCB", "dipertahankan"]])}`;
         const el2 = vcard(V, "Komponen paling mirip mata vs EOG buatan");
@@ -282,20 +267,14 @@
         const f0 = ["rest", "VID", "TASK"].map(k => [k, corr(K.d.files[k].ica.ic, K.d.files[k].ica.eog_sig)]).sort((a, b) => b[1] - a[1])[0][0];
         $$(`[data-segk="f"] button`, el).forEach(b => b.classList.toggle("on", b.dataset.v === f0));
         draw(f0); onSeg(el, "f", draw);
-        const dk = k => { const a = A.snipSig(K.d, k, "pre_ica"), b = A.snipSig(K.d, k, "clean"); let m = 0; a.y.forEach((v, i) => m = Math.max(m, Math.abs(v - b.y[i]))); return m; };
-        const k0 = ["EO", "VID", "TASK"].map(k => [k, dk(k)]).sort((a, b) => b[1] - a[1])[0][0];
-        const el3 = vcard(V, "Sinyal ROI sebelum vs sesudah ICA", condSeg(k0));
-        vb(el3).innerHTML = `<canvas></canvas>${legend([["#9AA39E", "sebelum ICA", 1], [C.g, "sesudah ICA", 1]])}`;
-        const d3 = k => { const a = A.snipSig(K.d, k, "pre_ica"), b = A.snipSig(K.d, k, "clean"); const g = sigChart($("canvas", el3), [{y: a.y, fs: a.fs, color: "#9AA39E", width: 1.2}, {y: b.y, fs: b.fs, color: C.g, width: 1.7}], {height: 210}); L.tween(1100, g.draw, x => x); };
-        d3(k0); onSeg(el3, "k", d3);
       }},
     {t: "Jendela 2 detik & ambang", lead: "Sinyal dibagi menjadi <b>jendela 2 detik</b> yang digeser 1 detik (tumpang tindih 50%). Jendela yang terkena otot atau ayunannya melebihi ambang dibuang.",
       apa: "Ayunan jendela = <i>peak-to-peak</i> (ptp) terbesar di antara 91 kanal. Ambang per berkas T = min(200 µV, median + 5 × 1,4826 × MAD). Jumlah jendela antar-kondisi lalu disamakan: <b>N = jumlah bersih terkecil</b>, dipilih merata sepanjang sesi (bukan N pertama, supaya tidak condong ke awal sesi).",
       kenapa: "Cukup membuang bagian yang kotor saja, tidak seluruh rekaman. Jumlah jendela disamakan agar setiap kondisi dinilai dengan jumlah data yang sama. Ambang dihitung dari semua kanal sehingga tidak bergantung pada kanal ROI yang dipilih.",
       cara: "Seperti memeriksa foto satu per satu dan membuang yang buram.",
-      formula: K => { const c = K.d.counts, w = K.d.files.rest.win; return `RestingState: median ptp = ${fmt(w.med, 1)} µV, MAD = ${fmt(w.mad, 1)} µV\n  T = min(200 ; ${fmt(w.med, 1)} + 5 × 1,4826 × ${fmt(w.mad, 1)}) = ${fmt(w.T, 1)} µV\n${COND.map(k => `  ${CN[k].padEnd(15)} total ${String(c[k].total).padStart(3)}  otot ${String(c[k].otot).padStart(3)}  amp ${String(c[k].amp).padStart(3)}  bersih ${String(c[k].ok).padStart(3)}`).join("\n")}\n  N = min(${COND.map(k => c[k].ok).join(", ")}) = ${K.d.N} jendela per kondisi`; },
       kpis: K => [kp(K.d.N, "jendela dipakai per kondisi"), kp(`${fmt(K.d.files.rest.win.T, 0)} µV`, "ambang T RestingState")],
       viz(V, L, ph, K) {
+        Cmp.step("2.7", V, L, K);
         const el = vcard(V, "Sebaran ptp jendela dan ambang T", fileSeg("rest"));
         vb(el).innerHTML = `<canvas></canvas>`;
         const draw = k => { const w = K.d.files[k].win, mx = Math.max(w.T * 1.6, 250), bw = mx / 36, cnt = new Array(36).fill(0);
@@ -305,13 +284,13 @@
         draw("rest"); onSeg(el, "f", draw);
         vb(el).insertAdjacentHTML("beforeend", '<div class="note">Merah = jendela dengan ptp di atas T (dibuang). Batang paling kanan menampung semua ptp yang lebih besar dari batas sumbu.</div>');
         const el2 = vcard(V, "Nasib setiap jendela", replay);
-        vb(el2).innerHTML = `<canvas></canvas>${legend([[C.g, "dipakai (N)"], ["#A6DDB0", "bersih, tidak dipakai"], [C.orange, "terkena otot"], [C.red, "ptp > T"]])}`;
+        vb(el2).innerHTML = `<canvas></canvas>${legend([[C.g, "dipakai (N)"], ["#99D5CC", "bersih, tidak dipakai"], [C.orange, "terkena otot"], [C.red, "ptp > T"]])}`;
         const used = {}; COND.forEach(k => used[k] = new Set(K.d.used[k].map(t => t.toFixed(1))));
         const lists = {}; Object.values(K.d.files).forEach(f => f.win.list.forEach(([k, t, st]) => (lists[k] = lists[k] || []).push([t, st])));
         const cv = $("canvas", el2), {ctx, w, h} = setupCanvas(cv, 190), l = 108;
         L.tween(1300, u => { ctx.clearRect(0, 0, w, h); COND.forEach((k, r) => { const ws = lists[k] || [], y = 12 + r * 44, cw = (w - l - 10) / Math.max(...COND.map(kk => (lists[kk] || []).length));
           ctx.font = UI.FONT(12, 800); ctx.fillStyle = KC[k]; ctx.textAlign = "left"; ctx.fillText(CN[k], 4, y + 13); ctx.font = UI.FONT(10.5, 600); ctx.fillStyle = C.mut; ctx.fillText(`${K.d.counts[k].ok} bersih / ${K.d.counts[k].total}`, 4, y + 27);
-          ws.forEach(([t, st], i) => { if (i / ws.length > u) return; ctx.fillStyle = st === "otot" ? C.orange : st === "amp" ? C.red : used[k].has(t.toFixed(1)) ? C.g : "#A6DDB0"; ctx.fillRect(l + i * cw, y, Math.max(1, cw - .6), 28); }); }); }, x => x);
+          ws.forEach(([t, st], i) => { if (i / ws.length > u) return; ctx.fillStyle = st === "otot" ? C.orange : st === "amp" ? C.red : used[k].has(t.toFixed(1)) ? C.g : "#99D5CC"; ctx.fillRect(l + i * cw, y, Math.max(1, cw - .6), 28); }); }); }, x => x);
         const el3 = vcard(V, "Ringkasan jendela");
         vb(el3).innerHTML = `<div class="tw"><table class="tbl"><tr><th>Kondisi</th><th>total</th><th>dibuang otot</th><th>dibuang ptp &gt; T</th><th>bersih</th><th>dipakai</th></tr>${COND.map(k => { const c = K.d.counts[k]; return `<tr><td><b style="color:${KC[k]}">${CN[k]}</b></td><td>${c.total}</td><td>${c.otot}</td><td>${c.amp}</td><td>${c.ok}</td><td class="best">${K.d.N}</td></tr>`; }).join("")}</table></div>${K.d.N < A.MIN_N ? `<div class="warn" style="margin-top:10px"><div class="h">Kualitas rendah</div>Anak ini hanya punya ${K.d.N} jendela bersih per kondisi (&lt; ${A.MIN_N}). Di statistik, anak ini bisa disertakan atau dikeluarkan (uji sensitivitas).</div>` : ""}`;
       }}],
@@ -328,18 +307,17 @@
     for (let k = 0; k <= N / 2; k++) { let re = 0, im = 0; for (let n = 0; n < N; n++) { const a = 2 * Math.PI * k * n / N; re += xw[n] * Math.cos(a); im -= xw[n] * Math.sin(a); } const p = (re * re + im * im) / (fs * sw) * (k > 0 && k < N / 2 ? 2 : 1); P.push(p); F.push(k * fs / N); Xs.push([re, im]); }
     return {P, F, w, xw, sw, Xs, m};
   }
-  const T3 = {no: 3, short: "Fitur", title: "Ekstraksi fitur: spektrum, daya pita, TBR", desc: "Hann & FFT, Welch, daya pita, TBR, Berger, topografi", c: "#F7941D", d: "#C25E00", icon: A.ICON.wave, child: true, steps: [
+  const T3 = {no: 3, short: "Fitur", title: "Ekstraksi fitur: spektrum, daya pita, TBR", desc: "Hann & FFT, Welch, daya pita, TBR, Berger, topografi", c: "#6D28D9", d: "#4C1D95", icon: A.ICON.wave, child: true, steps: [
     {t: "Jendela Hann & FFT", lead: "FFT mengubah sinyal dari bentuk waktu menjadi daftar frekuensi beserta dayanya. Sebelumnya, setiap potongan 2 detik dikali <b>jendela Hann</b>.",
       apa: "Jendela Hann membuat ujung potongan mengecil ke nol. Resolusi frekuensi = 1 / panjang jendela = 1 / 2 s = <b>0,5 Hz</b>. Geser penggeser untuk memindahkan jendela dan lihat spektrumnya berubah.",
       kenapa: "Kita ingin tahu seberapa kuat theta, alfa, dan beta; itu tidak bisa dibaca langsung dari grafik waktu. Tanpa Hann, ujung potongan yang terputus menimbulkan frekuensi palsu (kebocoran spektrum).",
       cara: "Seperti prisma memecah cahaya putih menjadi warna-warna.",
-      formula: () => "w[n] = 0,5 − 0,5 cos(2πn / N)\nX[k] = Σ (x[n] − x̄) · w[n] · e^(−j2πkn/N)\nP[k] = 2 |X[k]|² / (fs · Σw²)   (µV²/Hz)\nf_k = k · fs / N",
       kpis: [kp("0,5 Hz", "resolusi frekuensi"), kp("2 s", "panjang jendela")],
       viz(V, L, ph, K) {
         const el = vcard(V, "Pilih potongan 2 detik dari sinyal bersih ROI", condSeg("EC"));
         vb(el).innerHTML = `<canvas data-a></canvas><input type="range" min="0" max="250" step="5" value="0" data-s><canvas data-b></canvas>${legend([[C.g, "potongan 2 s", 1], [C.violet, "dikali Hann", 1], [C.orange, "jendela Hann", 1]])}`;
         const el2 = vcard(V, "Spektrum potongan ini");
-        vb(el2).innerHTML = `<canvas></canvas><div class="formula" data-f></div>`;
+        vb(el2).innerHTML = `<canvas></canvas><div class="fx" style="border:0;padding:0"><div class="ex" data-f></div></div>`;
         let k = "EC";
         const draw = () => { const sg = A.snipSig(K.d, k, "clean"); if (!sg) return; const s0 = +$("[data-s]", el).value, x = sg.y.slice(s0, s0 + 250), fs = 125, pg = periodogram(x, fs);
           const a = sigChart($("[data-a]", el), [{y: sg.y, fs, color: "#9AA39E", width: 1.1}], {height: 150, under: ch => ch.vband(s0 / fs, (s0 + 250) / fs, alpha(C.g, .14)), over: ch => ch.line(Array.from(x, (_, i) => (s0 + i) / fs), Array.from(x), {color: C.g, width: 1.8})}); a.draw();
@@ -349,14 +327,13 @@
           const m = pg.F.map((f, i) => f >= 1 && f < 40 ? i : -1).filter(i => i >= 0), FF = m.map(i => pg.F[i]), PP = m.map(i => pg.P[i]);
           const c = new Chart($("canvas", el2), {height: 220, x: [1, 40], y: [0, Math.max(...PP) * 1.12], xlabel: "frekuensi (Hz)", ylabel: "µV²/Hz", xticks: [1, 4, 8, 13, 20, 30, 40], ydec: 1});
           L.tween(600, u => { c.frame(); Object.entries(A.BANDS).forEach(([bb, [l, h]]) => c.vband(l, h, alpha(BC[bb], .08), A.SYM[bb], BC[bb])); FF.forEach((f, i) => c.bar(f, PP[i] * u, 5, C.violet, 0, 2)); });
-          const k20 = 20, X = pg.Xs[k20]; $("[data-f]", el2).textContent = `k = 20 → f = 20 × ${fs} / 250 = ${fmt(pg.F[k20], 1)} Hz (alfa)\nX[20] = ${fmt(X[0], 2)} ${X[1] < 0 ? "−" : "+"} j${fmt(Math.abs(X[1]), 2)},  |X[20]|² = ${fmt(X[0] ** 2 + X[1] ** 2, 1)}\nΣw² = ${fmt(pg.sw, 1)}\nP[20] = 2 × ${fmt(X[0] ** 2 + X[1] ** 2, 1)} / (${fs} × ${fmt(pg.sw, 1)}) = ${fmt(pg.P[k20], 3)} µV²/Hz`; };
+          const k20 = 20, X = pg.Xs[k20], X2 = X[0] ** 2 + X[1] ** 2; $("[data-f]", el2).innerHTML = `<div class="lab2">Contoh hitung · potongan ini, k = 20</div>` + [String.raw`f_{20} = \dfrac{20 \times ${fs}}{250} = ${n(pg.F[k20], 1)}\ \text{Hz}\ (\text{alfa})`, String.raw`X[20] = ${n(X[0], 2)} ${X[1] < 0 ? "-" : "+"} j\,${n(Math.abs(X[1]), 2)},\quad |X[20]|^2 = ${n(X2, 1)}`, String.raw`P[20] = \dfrac{2 \times ${n(X2, 1)}}{${fs} \times ${n(pg.sw, 1)}} = ${n(pg.P[k20], 3)}\ \mu\text{V}^2/\text{Hz}`].map(l => TX(l)).join(""); };
         draw(); $("[data-s]", el).oninput = draw; onSeg(el, "k", v => { k = v; draw(); });
       }},
     {t: "Rata-rata spektrum (Welch)", lead: "Metode Welch merata-ratakan spektrum dari banyak jendela (N jendela bersih), lalu merata-ratakan kanal ROI.",
       apa: "Spektrum satu jendela sangat naik-turun; rata-ratanya jauh lebih stabil. Hasilnya satu spektrum (PSD) untuk setiap kondisi, satuan µV²/Hz.",
       kenapa: "PSD (<i>Power Spectral Density</i>) adalah daya sinyal pada tiap frekuensi. Dengan PSD yang stabil, daya pita bisa dibandingkan antar-kondisi.",
       cara: "Seperti menimbang berkali-kali lalu mengambil rata-ratanya.",
-      formula: K => `P̄(f) = (1/N) Σ Pᵢ(f),   N = ${K.d.N} jendela\nPSD_ROI(f) = rata-rata P̄(f) kanal ${A.roiLab()}`,
       kpis: K => [kp(K.d.N, "jendela dirata-rata"), kp(S.roi.length, "kanal ROI")],
       viz(V, L, ph, K) {
         const el = vcard(V, "Mata tertutup: spektrum tiap jendela vs rata-rata", replay);
@@ -377,8 +354,6 @@
       apa: "Delta 1–4, theta 4–8, alfa 8–13, beta 13–30, gamma rendah 30–40 Hz. Batas bawah ikut dihitung, batas atas tidak (8,0 Hz masuk alfa). Daya = jumlah PSD × lebar bin (0,5 Hz).",
       kenapa: "Daya absolut dipengaruhi tebal tengkorak dan kontak elektroda; persentase lebih adil untuk dibandingkan. Jumlah delta sampai beta tidak 100% karena gamma rendah ikut di total tetapi tidak dianalisis.",
       cara: "Seperti diagram kue: berapa porsi theta, alfa, dan beta dari seluruh kue.",
-      formula: K => { const x = A.feat(K.i, 0), p = x.p, th = S.F.map((f, i) => f >= 4 && f < 8 ? i : -1).filter(i => i >= 0);
-        return `Mata tertutup, ${A.roiName()}, Δf = 0,5 Hz\nTheta: ${th.length} bin ${fmt(S.F[th[0]], 1)} … ${fmt(S.F[th[th.length - 1]], 1)} Hz\n  Σ = ${fmt(th.reduce((s, i) => s + p[i], 0), 3)} → P_theta = Σ × 0,5 = ${fmt(x.abs.theta, 3)} µV²\nP_beta = ${fmt(x.abs.beta, 3)} µV²,  P_total(1–40) = ${fmt(x.tot, 3)} µV²\n${Object.keys(A.BANDS).slice(0, 4).map(b => `  ${A.BN[b].padEnd(6)} relatif = ${fmt(x.abs[b], 3)} / ${fmt(x.tot, 3)} × 100% = ${fmt(x.rel[b], 1)}%`).join("\n")}`; },
       viz(V, L, ph, K) {
         const el = vcard(V, "Luas di bawah kurva = daya pita", condSeg("EC"));
         vb(el).innerHTML = `<canvas></canvas>`;
@@ -399,7 +374,6 @@
       apa: "TBR tinggi berarti theta (gelombang lambat) lebih dominan; TBR rendah berarti beta (gelombang cepat) lebih dominan. Batang theta dan beta menunjukkan apakah perubahan TBR terjadi karena theta, beta, atau keduanya.",
       kenapa: "Satu angka untuk melihat keseimbangan lambat-cepat. Tetapi TBR tidak bisa dipakai sebagai diagnosis (Arns dkk., 2013). Kemiringan spektrum 1/f juga ikut mengubah TBR walaupun osilasinya sama, jadi daya relatif tetap dilaporkan.",
       cara: "Seperti perbandingan santai terhadap siaga.",
-      formula: K => { const F = COND.map((_, c) => A.feat(K.i, c)), b = F[0].TBR; return COND.map((k, c) => `${CN[k].padEnd(15)} TBR = ${fmt(F[c].abs.theta, 3)} / ${fmt(F[c].abs.beta, 3)} = ${fmt(F[c].TBR, 3)}${c ? `   ${F[c].TBR >= b ? "▲" : "▼"} ${fmt(100 * (F[c].TBR - b) / b, 1)}%` : "   (acuan)"}`).join("\n"); },
       kpis: K => COND.map((k, c) => kp(fmt(A.feat(K.i, c).TBR, 2), `TBR ${CN[k].toLowerCase()}`)),
       ref: "Arns, Conners & Kraemer (2013): TBR tidak layak sebagai alat diagnosis ADHD. Donoghue dkk. (2020): pengaruh kemiringan 1/f.",
       viz(V, L, ph, K) {
@@ -421,7 +395,6 @@
       apa: "AR = (α tutup − α buka) / α tutup × 100%, di daerah oksipital (selalu, apa pun kanal ROI yang dipilih). Dianggap muncul bila AR &gt; 20% (ambang pilihan tim). Puncak alfa = frekuensi dengan sisa terbesar di 7–13 Hz setelah tren 1/f (regresi log–log) dikurangi.",
       kenapa: "Oksipital adalah daerah penglihatan, tempat ritme alfa paling kuat. Jika efek Berger muncul, rekaman dan pemotongan kondisi masuk akal.",
       cara: "Bagian penglihatan \"beristirahat berirama\" saat mata tertutup, lalu sibuk saat mata terbuka.",
-      formula: K => { const b = A.berger(K.i), pk = A.alphaPeak(A.psdOf(K.i, 0, A.OCC)); return `Oksipital (O1, Oz, O2), alfa 8–13 Hz, ${A.short(K.sid)}:\n  α_tutup = ${fmt(b.ec, 3)} µV²   α_buka = ${fmt(b.eo, 3)} µV²\n  AR = (${fmt(b.ec, 3)} − ${fmt(b.eo, 3)}) / ${fmt(b.ec, 3)} × 100% = ${fmt(b.ar, 1)}%\n  → ${b.ar > 20 ? "> 20%: efek Berger MUNCUL ✓" : "≤ 20%: efek Berger tidak muncul"}\nRegresi log–log: kemiringan = ${fmt(pk.slope, 2)} → puncak alfa = ${fmt(pk.f, 1)} Hz`; },
       kpis: K => { const n = S.meta.sids.filter((_, i) => A.berger(i).ar > 20).length; return [kp(P1(A.berger(K.i).ar), "AR anak ini"), kp(`${n}/27`, "anak lolos AR > 20%")]; },
       viz(V, L, ph, K) {
         const el = vcard(V, `Spektrum oksipital · ${A.short(K.sid)}`, replay);
@@ -456,12 +429,11 @@
       ["Kenapa efek Berger diukur di oksipital?", "Karena oksipital adalah daerah penglihatan, tempat ritme alfa paling kuat."]]};
 
   /* ======================================================================= TAHAP 4 · STATISTIK */
-  const T4 = {no: 4, short: "Statistik", title: "Uji statistik 27 anak", desc: "Matriks, normalitas, Friedman, Wilcoxon, kesimpulan", c: "#2A78D6", d: "#1E5FAF", icon: A.ICON.trophy, child: false, steps: [
+  const T4 = {no: 4, short: "Statistik", title: "Uji statistik 27 anak", desc: "Matriks, normalitas, Friedman, Wilcoxon, kesimpulan", c: "#1D4E89", d: "#0B2F4A", icon: A.ICON.chart, child: false, steps: [
     {t: "Matriks 27 × 4 & deskriptif", lead: "Uji statistik butuh tabel <b>satu baris per anak</b> dan <b>satu kolom per kondisi</b>. Setiap sel = satu nilai fitur (misalnya TBR frontal) untuk satu anak di satu kondisi.",
       apa: "Median adalah nilai tengah. IQR (Q3 − Q1) adalah lebar 50% data di tengah. Setiap kondisi diringkas dengan median sebagai pusat dan IQR sebagai sebaran.",
       kenapa: "Data EEG sering miring dan punya nilai ekstrem; median dan IQR tidak mudah terpengaruh. Rata-rata dan simpangan baku mudah tertarik oleh nilai ekstrem.",
       cara: "Gaji lima orang: satu orang sangat kaya menaikkan rata-rata, tetapi median hampir tidak berubah.",
-      formula: () => { const R = A.matrix(); return `Matriks ${R.length} anak × 4 kondisi · ${A.MEAS[S.measure].lab} · ${A.roiName()}\n${COND.map((k, c) => { const v = R.map(r => r.v[c]), q1 = Stat.quantile(v, .25), q3 = Stat.quantile(v, .75); return `  ${CS[k].padEnd(6)} median ${fmt(Stat.median(v), mDec())}   IQR = ${fmt(q3, mDec())} − ${fmt(q1, mDec())} = ${fmt(q3 - q1, mDec())}`; }).join("\n")}`; },
       viz(V, L, ph, K, rerender) {
         statCtrl(V, rerender);
         const R = A.matrix().map(r => ({...r, low: A.lowQ(r.i)})), dec = mDec();
@@ -478,7 +450,6 @@
       apa: "Diuji per kondisi (n anak per kolom). Jika ada satu kondisi saja yang tidak normal, dipakai uji non-parametrik (Friedman dan Wilcoxon) yang tidak butuh asumsi normal.",
       kenapa: "Hasilnya menentukan jenis uji berikutnya. Data EEG tidak dianggap pasti normal.",
       cara: "Seperti mengecek apakah histogram berbentuk lonceng. Di grafik Q-Q, titik yang lurus di garis berarti mendekati normal.",
-      formula: () => "W = (Σ aᵢ · (x₍ₙ₊₁₋ᵢ₎ − x₍ᵢ₎))² / Σ (xᵢ − x̄)²\nW dekat 1 → mendekati normal\np < 0,05 → tidak normal → uji non-parametrik",
       viz(V, L, ph, K, rerender) {
         statCtrl(V, rerender);
         const R = A.matrix(), res = COND.map((_, c) => Stat.shapiro(R.map(r => r.v[c]))), anyNon = res.some(r => r.p < .05);
@@ -496,7 +467,6 @@
       kenapa: "Datanya berpasangan, ada empat kondisi, dan tidak harus normal. p &lt; 0,05 berarti minimal ada satu kondisi yang berbeda; kondisi mana yang berbeda dicari dengan Wilcoxon.",
       cara: "Tiap anak memberi juara 1 sampai 4 pada kondisinya; kalau urutannya selalu mirip, berarti kondisinya memang berbeda.",
       phases: ["Beri peringkat 1–4 per anak", "Jumlahkan peringkat per kondisi", "Hitung χ² dan p", "Hitung Kendall W"],
-      formula: () => { const R = A.matrix(), F = Stat.friedman(R.map(r => r.v)); return `N = ${F.n} anak, k = 4 kondisi\nJumlah peringkat: ${COND.map((k, c) => `${CS[k]} ${fmt(F.R[c], 1)}`).join(", ")}\n  (total = ${fmt(F.R.reduce((a, b) => a + b), 0)} = N × 10)\nχ² = 12 / (N·k·(k+1)) × ΣRⱼ² − 3·N·(k+1)\n   = 12 / (${F.n}·4·5) × ${fmt(F.R.reduce((s, v) => s + v * v, 0), 1)} − 3·${F.n}·5 = ${fmt(F.chi2, 3)}\np (χ², df = 3) = ${fmtP(F.p)}\nKendall W = χ² / (N·(k−1)) = ${fmt(F.W, 3)}`; },
       viz(V, L, ph, K, rerender) {
         statCtrl(V, rerender);
         const R = A.matrix(), F = Stat.friedman(R.map(r => r.v)), sig = F.p < .05;
@@ -515,13 +485,12 @@
       apa: "Selisih d = kondisi kedua − kondisi pertama. T = min(T⁺, T⁻). Z positif berarti kondisi kedua lebih besar. p eksak dipakai bila n ≤ 50 tanpa nilai kembar (sama dengan SciPy). Koreksi Bonferroni: p_bonf = min(1; 6 × p), batas α = 0,05/6 = 0,0083. Ukuran efek r = |Z| / √N.",
       kenapa: "Makin banyak uji, makin besar peluang menemukan \"beda\" hanya karena kebetulan, jadi batasnya diketatkan. p menjawab apakah perbedaan mungkin kebetulan; r menjawab seberapa besar perbedaannya (0,1 kecil · 0,3 sedang · 0,5 besar).",
       cara: "Seperti membandingkan nilai sebelum dan sesudah tiap siswa, lalu melihat arah dan besar selisihnya.",
-      formula: () => { const R = A.matrix(), P = allPairs(R), p0 = P[0]; return `Contoh ${CS[COND[p0.a]]} → ${CS[COND[p0.b]]} (n = ${p0.n}):\n  T⁺ = ${fmt(p0.Tplus, 1)}, T⁻ = ${fmt(p0.Tminus, 1)}, T = ${fmt(p0.T, 1)}\n  Z = (T⁺ − n(n+1)/4) / √(n(n+1)(2n+1)/24) = ${fmt(p0.z, 3)}\n  p (${p0.method}) = ${fmtP(p0.p)},  p_bonf = min(1; 6 × p) = ${fmtP(p0.pb)}\n  r = |Z| / √N = ${fmt(Math.abs(p0.z), 3)} / √${R.length} = ${fmt(p0.r, 3)}`; },
       viz(V, L, ph, K, rerender) {
         statCtrl(V, rerender);
         const R = A.matrix(), P = allPairs(R), F = Stat.friedman(R.map(r => r.v)), dec = mDec();
         const el = vcard(V, "Enam pasangan kondisi");
         vb(el).innerHTML = `${F.p >= .05 ? `<div class="warn" style="margin-bottom:10px"><div class="h">Hanya eksplorasi</div>Friedman tidak signifikan (p = ${fmtP(F.p)}), jadi menurut aturan Panduan langkah ini tidak wajib. Tabel tetap ditampilkan untuk melihat arah dan besar efek.</div>` : ""}
-          <div class="tw"><table class="tbl"><tr><th>Pasangan (pertama → kedua)</th><th>median selisih</th><th>T</th><th>Z</th><th>p</th><th>p Bonferroni</th><th>r</th><th></th></tr>${P.map(p => `<tr><td><b style="color:${KC[COND[p.a]]}">${CS[COND[p.a]]}</b> → <b style="color:${KC[COND[p.b]]}">${CS[COND[p.b]]}</b></td><td>${p.medDiff >= 0 ? "+" : ""}${fmt(p.medDiff, dec)}</td><td>${fmt(p.T, 1)}</td><td>${p.z >= 0 ? "+" : ""}${fmt(p.z, 3)}</td><td>${fmtP(p.p)}</td><td class="${p.pb < .05 ? "best" : ""}">${fmtP(p.pb)}</td><td>${fmt(p.r, 3)}</td><td>${p.pb < .05 ? '<span class="pill" style="background:#E6F7E8;color:#006B0C">bermakna</span>' : '<span class="pill" style="background:#F2F4F3;color:#7A7F7C">tidak</span>'}</td></tr>`).join("")}</table></div>
+          <div class="tw"><table class="tbl"><tr><th>Pasangan (pertama → kedua)</th><th>median selisih</th><th>T</th><th>Z</th><th>p</th><th>p Bonferroni</th><th>r</th><th></th></tr>${P.map(p => `<tr><td><b style="color:${KC[COND[p.a]]}">${CS[COND[p.a]]}</b> → <b style="color:${KC[COND[p.b]]}">${CS[COND[p.b]]}</b></td><td>${p.medDiff >= 0 ? "+" : ""}${fmt(p.medDiff, dec)}</td><td>${fmt(p.T, 1)}</td><td>${p.z >= 0 ? "+" : ""}${fmt(p.z, 3)}</td><td>${fmtP(p.p)}</td><td class="${p.pb < .05 ? "best" : ""}">${fmtP(p.pb)}</td><td>${fmt(p.r, 3)}</td><td>${p.pb < .05 ? '<span class="pill" style="background:#E3F4F1;color:#134E4A">bermakna</span>' : '<span class="pill" style="background:#F2F4F3;color:#7A7F7C">tidak</span>'}</td></tr>`).join("")}</table></div>
           <div class="note">Metode p: ${[...new Set(P.map(p => p.method))].join(" / ")}. N untuk r = ${R.length} anak. Tanda Z mengikuti d = kedua − pertama.</div>`;
         const el2 = vcard(V, "Besar efek r tiap pasangan", replay);
         vb(el2).innerHTML = `<canvas></canvas>${legend([[C.g, "lolos Bonferroni"], ["#9DB8E8", "tidak lolos"]])}`;
@@ -562,6 +531,101 @@
       ["Apa beda p dan r?", "p menjawab apakah perbedaannya mungkin kebetulan; r menjawab seberapa besar perbedaannya."],
       ["Apa arti p = 0,08?", "Kalau sebenarnya tidak ada perbedaan, peluang mendapat data seekstrem ini sekitar 8%. Itu belum cukup kuat untuk menyatakan ada perbedaan."]]};
 
+  /* ======================================================================= RUMUS (KaTeX) */
+  const TX = (s, disp = true) => { try { return katex.renderToString(s, {displayMode: disp, throwOnError: false, strict: false}); } catch (e) { return `<code>${s}</code>`; } };
+  const n = (x, d = 2) => fmt(x, d).replace(/,/g, "{,}");
+  const pn = p => fmtP(p).replace(/,/g, "{,}").replace(/e([-+]\d+)/, "\\times 10^{$1}");
+  const R = String.raw;
+  function fxHTML(F, K) {
+    if (!F) return "";
+    const f = typeof F === "function" ? F(K) : F, ex = typeof f.ex === "function" ? f.ex(K) : f.ex;
+    return `<div class="fx"><h5>Rumus dan alasan memakainya</h5>${f.eq.map(e => `<div class="eq">${TX(e)}</div>`).join("")}
+      ${f.vars ? `<table>${f.vars.map(v => `<tr><td>${TX(v[0], false)}</td><td>${v[1]}</td><td>${v[2] || ""}</td></tr>`).join("")}</table>` : ""}
+      ${f.why ? `<div class="why">${f.why}</div>` : ""}
+      ${ex ? `<div class="ex"><div class="lab2">${ex.title || "Contoh hitung"}</div>${ex.lines.map(l => TX(l)).join("")}${ex.note ? `<div class="exn">${ex.note}</div>` : ""}</div>` : ""}</div>`;
+  }
+  const fileName = k => k === "rest" ? "RestingState" : k === "VID" ? "video" : "tugas";
+  const FX = {
+    "1.1": {eq: [R`f_N = \dfrac{f_s}{2}`], vars: [[R`f_s`, "laju sampel (sampling rate)", "Hz"], [R`f_N`, "frekuensi tertinggi yang masih bisa dibaca (batas Nyquist)", "Hz"]],
+      why: "Frekuensi di atas f<sub>N</sub> tidak bisa dibedakan dengan benar. Karena yang dianalisis hanya 1–40 Hz, turun ke 250 Hz tetap aman.",
+      ex: {lines: [R`f_N = \dfrac{500}{2} = 250\ \text{Hz}`, R`\text{sesudah resample: } \dfrac{250}{2} = 125\ \text{Hz} > 40\ \text{Hz}`]}},
+    "1.2": {eq: [R`\text{ukuran} \approx C \times f_s \times T \times 4\ \text{byte}`], vars: [[R`C`, "jumlah kanal", "kanal"], [R`f_s`, "laju sampel", "Hz"], [R`T`, "durasi rekaman", "detik"], [R`4\ \text{byte}`, "ukuran satu angka float32", "byte"]],
+      why: "Setiap kanal menyimpan satu angka per sampel. Rumus ini menunjukkan kenapa berkas mentah sangat besar.",
+      ex: K => { const f = K.d.files.rest; return {title: `Contoh hitung · ${A.short(K.sid)} RestingState`, lines: [R`\text{ukuran} \approx ${f.n_ch} \times ${f.fs} \times ${n(f.dur, 1)} \times 4 = ${thou(f.n_ch * f.fs * f.dur * 4)}\ \text{byte} \approx ${n(f.n_ch * f.fs * f.dur * 4 / 1e6, 1)}\ \text{MB}`], note: `Ukuran berkas sebenarnya ${fmt(f.bytes / 1e6, 1)} MB; selisihnya adalah header dan info kanal.`}; }},
+    "1.4": {eq: [R`\mathrm{PSD}_{\mathrm{ROI}}(f) = \dfrac{1}{M}\sum_{m=1}^{M} \mathrm{PSD}_m(f)`], vars: [[R`M`, "jumlah kanal yang dipilih", "kanal"], [R`\mathrm{PSD}_m(f)`, "spektrum daya kanal ke-m pada frekuensi f", "µV²/Hz"], [R`\mathrm{PSD}_{\mathrm{ROI}}`, "spektrum daerah (rata-rata kanal)", "µV²/Hz"]],
+      why: "Spektrum dirata-rata dulu, baru dihitung daya pitanya. Cara ini sama dengan menghitung daya pita tiap kanal lalu merata-ratakannya.",
+      ex: K => { const k = S.F.indexOf(10), ps = S.roi.slice(0, 5).map(c => A.psdOf(K.i, 0, [c])[k]), all = A.psdOf(K.i, 0)[k];
+        return {title: `Contoh hitung · mata tertutup, 10 Hz, ${A.short(K.sid)}`, lines: [R`\mathrm{PSD}_{\mathrm{ROI}}(10) = \dfrac{${ps.map(v => n(v, 2)).join(" + ")}${S.roi.length > 5 ? R` + \cdots` : ""}}{${S.roi.length}} = ${n(all, 2)}\ \mu\text{V}^2/\text{Hz}`], note: `Kanal: ${S.roi.slice(0, 5).map(A.chShort).join(", ")}${S.roi.length > 5 ? ", …" : ""}.`}; }},
+    "2.1": {eq: [R`t_0 = t_{\text{instruksi}} + 1\ \text{s}`, R`t_1 = \min\!\big(t_{\text{berikut}},\ t_{\text{instruksi}} + D_{\text{maks}},\ t_{\text{akhir}}\big)`],
+      vars: [[R`t_0`, "awal potongan yang dipakai", "detik"], [R`t_1`, "akhir potongan", "detik"], [R`t_{\text{berikut}}`, "waktu penanda (instruksi) berikutnya", "detik"], [R`D_{\text{maks}}`, "durasi paling panjang satu potongan (mata tertutup 40 s, mata terbuka 20 s)", "detik"], [R`t_{\text{akhir}}`, "akhir rekaman", "detik"]],
+      why: "1 detik setelah instruksi dibuang karena anak masih membuka atau menutup mata. Batas D<sub>maks</sub> menjaga potongan tidak melewati blok berikutnya.",
+      ex: K => { const f = K.d.files.rest, ev = f.events.filter(e => e[1].startsWith("instructed")), i = ev.findIndex(e => e[1] === "instructed_toCloseEyes"), a = ev[i][0], nx = ev[i + 1] ? ev[i + 1][0] : f.dur, t1 = Math.min(nx, a + 40, f.dur);
+        return {title: `Contoh hitung · blok mata tertutup pertama, ${A.short(K.sid)}`, lines: [R`t_0 = ${n(a)} + 1 = ${n(a + 1)}\ \text{s}`, R`t_1 = \min(${n(nx)},\ ${n(a)} + 40,\ ${n(f.dur, 1)}) = ${n(t1)}\ \text{s}`, R`\text{durasi} = ${n(t1)} - ${n(a + 1)} = ${n(t1 - a - 1)}\ \text{s} \ge 2\ \text{s} \Rightarrow \text{dipakai}`]}; }},
+    "2.2": {eq: [R`z_c(t) = \dfrac{L_c(t) - \operatorname{median}(L_c)}{1{,}4826 \times \operatorname{MAD}(L_c)},\quad L_c = \log_{10} A_c`, R`p(t) = \dfrac{\text{jumlah kanal dengan } z_c(t) > 4}{90}`, R`\text{otot} \iff \bar{p}_{\,0{,}25\,\text{s}}(t) \ge 10\%`],
+      vars: [[R`A_c(t)`, "selubung amplitudo 65–115 Hz kanal c", "µV"], [R`\operatorname{MAD}`, "median simpangan mutlak dari median", ""], [R`p(t)`, "porsi kanal yang tegang pada saat t", "%"], [R`\bar p_{0{,}25\,\text{s}}`, "p(t) dirata-rata 0,25 detik", "%"]],
+      why: "Median dan MAD tidak mudah terpengaruh lonjakan, jadi skor z tetap stabil. Faktor 1,4826 membuat MAD setara simpangan baku bila data normal.",
+      ex: K => ({title: `Hasil · ${A.short(K.sid)}`, lines: Object.entries(K.d.files).map(([k, f]) => R`\text{waktu otot (${fileName(k)})} = ${n(f.otot_pct, 1)}\%`)})},
+    "2.3": {eq: [R`y[n] = \sum_{k=0}^{K-1} h[k]\; x[n-k]`, R`|H(f)| \approx \begin{cases} 1, & 1 \le f \le 40\ \text{Hz} \\ 0, & \text{lainnya} \end{cases}`],
+      vars: [[R`x[n]`, "sinyal masuk (mentah)", "µV"], [R`y[n]`, "sinyal keluar (tersaring)", "µV"], [R`h[k]`, "koefisien filter FIR (jendela Hamming)", ""], [R`|H(f)|`, "seberapa banyak frekuensi f diloloskan", ""]],
+      why: "FIR dijalankan maju lalu mundur (zero-phase) sehingga sinyal tidak bergeser waktu.",
+      ex: K => { const f = K.d.files.rest.filter; return {title: "Contoh hitung · rata-rata Fz, F3, F4, 10 s pertama", lines: [R`\text{offset DC: } ${n(f.dc_before, 1)} \to ${n(f.dc_after, 2)}\ \mu\text{V}`, R`P_{>40} : ${n(f.gt40_before, 3)} \to ${n(f.gt40_after, 4)}\ \mu\text{V}^2 \;(\text{turun } ${n(100 * (1 - f.gt40_after / f.gt40_before), 1)}\%)`, R`P_{1-40} : ${n(f.band_before, 2)} \to ${n(f.band_after, 2)}\ \mu\text{V}^2 \;(\text{tetap } ${n(100 * f.band_after / f.band_before, 0)}\%)`]}; }},
+    "2.4": {eq: [R`r_c = \operatorname{median}_{\,j \in N_6(c)} \operatorname{corr}(x_c, x_j)`, R`z_c = \dfrac{\log_{10}\mathrm{SD}_c - \operatorname{median}}{1{,}4826 \times \operatorname{MAD}}`, R`\text{buruk} \iff \mathrm{SD}_c < 0{,}5 \;\lor\; r_c < 0{,}4 \;\lor\; (z_c > 3 \land r_c < 0{,}7)`],
+      vars: [[R`N_6(c)`, "6 kanal terdekat dari kanal c", ""], [R`r_c`, "kemiripan kanal c dengan tetangganya", ""], [R`\mathrm{SD}_c`, "simpangan baku sinyal kanal c", "µV"], [R`z_c`, "seberapa berisik dibanding kanal lain", ""]],
+      why: "Elektroda yang lepas biasanya datar (SD kecil) atau tidak mirip tetangganya (r kecil). Kanal buruk lalu diisi ulang dari kanal sekitarnya (spherical spline).",
+      ex: K => { const kk = K.d.files.rest.kanal, b = [...kk.scatter].sort((x, y) => x[2] - y[2])[0];
+        return {title: `Contoh hitung · ${A.short(K.sid)} RestingState`, lines: [R`\operatorname{median}(\log_{10}\mathrm{SD}) = ${n(kk.med_log_sd, 3)},\quad 1{,}4826 \times \operatorname{MAD} = ${n(kk.mad * 1.4826, 3)}`, R`\text{${b[0]}}: \mathrm{SD} = ${n(b[3], 2)},\ z = ${n(b[1], 2)},\ r = ${n(b[2], 3)} \Rightarrow \text{${b[4] ? "buruk" : "baik"}}`], note: `Kanal buruk: ${kk.bad.join(", ") || "tidak ada"} (${kk.bad.length}).`}; }},
+    "2.5": {eq: [R`x_c^{\text{avg}}(t) = x_c(t) - \mu(t),\qquad \mu(t) = \dfrac{1}{C}\sum_{j=1}^{C} x_j(t)`, R`N_{250} = N_{500} \times \dfrac{250}{500}`],
+      vars: [[R`x_c(t)`, "tegangan kanal c terhadap Cz", "µV"], [R`\mu(t)`, "rata-rata semua kanal pada saat t", "µV"], [R`C`, "jumlah kanal", "kanal"], [R`N`, "jumlah sampel", "sampel"]],
+      why: "Acuan rata-rata lebih netral daripada satu titik (Cz). Resample dilakukan setelah filter supaya tidak terjadi aliasing.",
+      ex: K => { const r = K.d.files.rest.reref; return {title: `Contoh hitung · t = ${fmt(r.t, 2)} s`, lines: [R`\mu = ${n(r.mu, 2)}\ \mu\text{V}\quad (C = ${r.C})`, ...r.ch.slice(0, 3).map((c, i) => R`x_{\text{${c}}}^{\text{avg}} = ${n(r.before[i], 2)} - (${n(r.mu, 2)}) = ${n(r.after[i], 2)}\ \mu\text{V}`), R`N_{250} = ${thou(r.n500)} \times \tfrac{250}{500} = ${thou(r.n250)}`]}; }},
+    "2.6": {eq: [R`\mathbf{x}(t) = \mathbf{A}\,\mathbf{s}(t)`, R`\hat{\mathbf{x}}(t) = \mathbf{A}\,\mathbf{s}_{\text{tanpa mata}}(t)`, R`\text{buang } s_i \iff |r_i| \ge 0{,}5 \;\lor\; z_i \ge 3,\qquad r_i = \operatorname{corr}(s_i, \text{EOG})`],
+      vars: [[R`\mathbf{x}`, "sinyal 91 kanal", "µV"], [R`\mathbf{A}`, "matriks pencampur (cara sumber menyebar ke kanal)", ""], [R`\mathbf{s}`, "20 komponen sumber", ""], [R`r_i`, "korelasi komponen i dengan EOG buatan", ""]],
+      why: "Komponen mata dinolkan lalu sinyal disusun ulang. Gelombang otak lain tetap utuh karena ada di komponen lain.",
+      ex: K => { const ic = K.d.files.rest.ica, o = ic.r.map((v, i) => i).sort((a, b) => ic.r[b] - ic.r[a]).slice(0, 3);
+        return {title: `Contoh hitung · ${A.short(K.sid)} RestingState`, lines: o.map(i => R`\text{IC}${i}: |r| = ${n(ic.r[i], 3)},\ z = ${n(ic.z[i], 2)} \Rightarrow \text{${ic.exclude.includes(i) ? "dibuang" : "dipertahankan"}}`)}; }},
+    "2.7": {eq: [R`\mathrm{ptp} = \max_t x(t) - \min_t x(t)`, R`T = \min\!\big(200,\ \operatorname{median} + 5 \times 1{,}4826 \times \operatorname{MAD}\big)`, R`N = \min(N_{\text{EC}}, N_{\text{EO}}, N_{\text{VID}}, N_{\text{TASK}})`],
+      vars: [[R`\mathrm{ptp}`, "ayunan puncak ke puncak dalam satu jendela 2 s", "µV"], [R`T`, "ambang per berkas", "µV"], [R`N`, "jumlah jendela yang dipakai di setiap kondisi", "jendela"]],
+      why: "Ambang dari median dan MAD menyesuaikan diri dengan tiap rekaman, dibatasi 200 µV. N disamakan supaya setiap kondisi dinilai dengan jumlah data yang sama.",
+      ex: K => { const c = K.d.counts, w = K.d.files.rest.win; return {title: `Contoh hitung · ${A.short(K.sid)}`, lines: [R`T = \min(200,\ ${n(w.med, 1)} + 5 \times 1{,}4826 \times ${n(w.mad, 1)}) = ${n(w.T, 1)}\ \mu\text{V}`, R`N = \min(${COND.map(k => c[k].ok).join(",\\ ")}) = ${K.d.N}`]}; }},
+    "3.1": {eq: [R`w[n] = 0{,}5 - 0{,}5\cos\!\left(\dfrac{2\pi n}{N}\right)`, R`X[k] = \sum_{n=0}^{N-1} \big(x[n] - \bar{x}\big)\, w[n]\, e^{-j 2\pi k n / N}`, R`P[k] = \dfrac{2\,|X[k]|^2}{f_s \sum_n w[n]^2},\qquad f_k = \dfrac{k\, f_s}{N}`],
+      vars: [[R`N`, "jumlah sampel dalam jendela", "sampel"], [R`w[n]`, "jendela Hann", ""], [R`X[k]`, "koefisien FFT ke-k", ""], [R`P[k]`, "daya pada frekuensi f<sub>k</sub>", "µV²/Hz"], [R`f_s`, "laju sampel", "Hz"]],
+      why: "Hann membuat ujung potongan mengecil ke nol sehingga tidak muncul frekuensi palsu. Contoh angka untuk potongan yang dipilih ada di panel kanan.",
+      ex: {lines: [R`\Delta f = \dfrac{f_s}{N} = \dfrac{125}{250} = 0{,}5\ \text{Hz}`]}},
+    "3.2": {eq: [R`\bar{P}(f) = \dfrac{1}{N}\sum_{i=1}^{N} P_i(f)`], vars: [[R`P_i(f)`, "spektrum jendela ke-i", "µV²/Hz"], [R`N`, "jumlah jendela bersih yang dipakai", "jendela"]],
+      why: "Spektrum satu jendela sangat naik-turun; rata-rata banyak jendela jauh lebih stabil (metode Welch).",
+      ex: K => ({lines: [R`N = ${K.d.N}\ \text{jendela} \times 2\ \text{s} = ${K.d.N * 2}\ \text{s data per kondisi}`]})},
+    "3.3": {eq: [R`P_{\text{pita}} = \sum_{f \in [f_a,\, f_b)} \mathrm{PSD}(f)\,\Delta f`, R`P_{\text{rel}} = \dfrac{P_{\text{pita}}}{P_{1-40}} \times 100\%`],
+      vars: [[R`[f_a, f_b)`, "batas pita (batas bawah ikut, batas atas tidak)", "Hz"], [R`\Delta f`, "lebar bin frekuensi = 0,5", "Hz"], [R`P_{1-40}`, "daya total 1–40 Hz", "µV²"]],
+      why: "Daya relatif lebih adil dibandingkan antar-anak karena tidak dipengaruhi tebal tengkorak dan kontak elektroda.",
+      ex: K => { const x = A.feat(K.i, 0), th = S.F.map((f, i) => f >= 4 && f < 8 ? i : -1).filter(i => i >= 0), sm = th.reduce((s, i) => s + x.p[i], 0);
+        return {title: `Contoh hitung · mata tertutup, ${A.roiName()}`, lines: [R`P_\theta = ${n(sm, 3)} \times 0{,}5 = ${n(x.abs.theta, 3)}\ \mu\text{V}^2`, R`P_{\theta,\text{rel}} = \dfrac{${n(x.abs.theta, 3)}}{${n(x.tot, 3)}} \times 100\% = ${n(x.rel.theta, 1)}\%`], note: `Σ PSD diambil dari ${th.length} bin: 4,0; 4,5; … ; 7,5 Hz.`}; }},
+    "3.4": {eq: [R`\mathrm{TBR} = \dfrac{P_\theta}{P_\beta}`, R`\Delta\% = \dfrac{\mathrm{TBR}_k - \mathrm{TBR}_{\text{EC}}}{\mathrm{TBR}_{\text{EC}}} \times 100\%`],
+      vars: [[R`P_\theta`, "daya theta 4–8 Hz", "µV²"], [R`P_\beta`, "daya beta 13–30 Hz", "µV²"], [R`\mathrm{TBR}_k`, "TBR pada kondisi k", ""]],
+      why: "Satuan atas dan bawah sama, jadi TBR tidak bersatuan. Perubahan dibandingkan terhadap mata tertutup sebagai acuan.",
+      ex: K => { const F = COND.map((_, c) => A.feat(K.i, c)), b = F[0].TBR; return {title: `Contoh hitung · ${A.short(K.sid)}, ${A.roiName()}`, lines: COND.map((k, c) => R`\mathrm{TBR}_{\text{${k}}} = \dfrac{${n(F[c].abs.theta, 3)}}{${n(F[c].abs.beta, 3)}} = ${n(F[c].TBR, 3)}${c ? R`\quad (${F[c].TBR >= b ? "+" : ""}${n(100 * (F[c].TBR - b) / b, 1)}\%)` : ""}`)}; }},
+    "3.5": {eq: [R`\mathrm{AR} = \dfrac{P_\alpha^{\text{tutup}} - P_\alpha^{\text{buka}}}{P_\alpha^{\text{tutup}}} \times 100\%`, R`f_{\text{puncak}} = \arg\max_{7 \le f \le 13}\Big[\log_{10}\mathrm{PSD}(f) - \big(a\log_{10} f + b\big)\Big]`],
+      vars: [[R`P_\alpha`, "daya alfa 8–13 Hz di O1, Oz, O2", "µV²"], [R`a, b`, "kemiringan dan titik potong tren 1/f", ""], [R`\mathrm{AR}`, "penurunan alfa saat mata dibuka", "%"]],
+      why: "Jika alfa oksipital turun lebih dari 20% saat mata dibuka, rekaman dan pemotongan kondisi masuk akal.",
+      ex: K => { const b = A.berger(K.i), pk = A.alphaPeak(A.psdOf(K.i, 0, A.OCC)); return {title: `Contoh hitung · ${A.short(K.sid)}`, lines: [R`\mathrm{AR} = \dfrac{${n(b.ec, 3)} - ${n(b.eo, 3)}}{${n(b.ec, 3)}} \times 100\% = ${n(b.ar, 1)}\% ${b.ar > 20 ? R`> 20\%` : R`\le 20\%`}`, R`a = ${n(pk.slope, 2)} \Rightarrow f_{\text{puncak}} = ${n(pk.f, 1)}\ \text{Hz}`]}; }},
+    "3.6": {eq: [R`v(\mathbf{p}) = \dfrac{\sum_c w_c\, v_c}{\sum_c w_c},\qquad w_c = \dfrac{1}{d_c^{\,4}}`], vars: [[R`v_c`, "nilai fitur di elektroda c", ""], [R`d_c`, "jarak titik p ke elektroda c", ""], [R`w_c`, "bobot: makin dekat makin besar", ""]],
+      why: "Warna di antara elektroda diisi dari elektroda terdekat, sehingga peta terlihat halus."},
+    "4.1": {eq: [R`\tilde{x} = \operatorname{median}(x_1, \ldots, x_n)`, R`\mathrm{IQR} = Q_3 - Q_1`], vars: [[R`Q_1, Q_3`, "kuartil bawah dan atas (25% dan 75%)", ""], [R`\mathrm{IQR}`, "lebar 50% data di tengah", ""]],
+      why: "Median dan IQR tidak mudah tertarik oleh nilai ekstrem, cocok untuk data EEG yang miring.",
+      ex: () => { const RR = A.matrix(); return {title: `${A.MEAS[S.measure].lab} · ${A.roiName()} · n = ${RR.length}`, lines: COND.map((k, c) => { const v = RR.map(r => r.v[c]), q1 = Stat.quantile(v, .25), q3 = Stat.quantile(v, .75); return R`\text{${CS[k]}}: \tilde{x} = ${n(Stat.median(v), mDec())},\ \mathrm{IQR} = ${n(q3, mDec())} - ${n(q1, mDec())} = ${n(q3 - q1, mDec())}`; })}; }},
+    "4.2": {eq: [R`W = \dfrac{\Big(\sum_{i=1}^{\lfloor n/2 \rfloor} a_i\,\big(x_{(n+1-i)} - x_{(i)}\big)\Big)^2}{\sum_{i=1}^{n}\big(x_i - \bar{x}\big)^2}`], vars: [[R`x_{(i)}`, "data ke-i setelah diurutkan", ""], [R`a_i`, "koefisien dari sebaran normal (tabel Shapiro–Wilk)", ""], [R`W`, "statistik uji; dekat 1 berarti mendekati normal", ""]],
+      why: "p < 0,05 berarti tidak normal, sehingga dipakai uji non-parametrik.",
+      ex: () => { const RR = A.matrix(); return {title: `${A.MEAS[S.measure].lab} · ${A.roiName()}`, lines: COND.map((k, c) => { const r = Stat.shapiro(RR.map(x => x.v[c])); return R`\text{${CS[k]}}: W = ${n(r.W, 3)},\ p = ${pn(r.p)} \Rightarrow \text{${r.p < .05 ? "tidak normal" : "normal"}}`; })}; }},
+    "4.3": {eq: [R`\chi^2_F = \dfrac{12}{N k (k+1)}\sum_{j=1}^{k} R_j^2 - 3N(k+1)`, R`W = \dfrac{\chi^2_F}{N(k-1)}`], vars: [[R`N`, "jumlah anak", "anak"], [R`k`, "jumlah kondisi = 4", ""], [R`R_j`, "jumlah peringkat kondisi j", ""], [R`W`, "Kendall W, besar kesepakatan (0–1)", ""]],
+      why: "Memakai peringkat sehingga tidak butuh asumsi normal, dan setiap anak dibandingkan dengan dirinya sendiri.",
+      ex: () => { const F = Stat.friedman(A.matrix().map(r => r.v)); return {title: `${A.MEAS[S.measure].lab} · ${A.roiName()}`, lines: [R`R = (${F.R.map(v => n(v, 1)).join(",\\ ")}),\quad \textstyle\sum R_j^2 = ${n(F.R.reduce((s, v) => s + v * v, 0), 1)}`, R`\chi^2_F = \dfrac{12}{${F.n} \cdot 4 \cdot 5} \times ${n(F.R.reduce((s, v) => s + v * v, 0), 1)} - 3 \cdot ${F.n} \cdot 5 = ${n(F.chi2, 3)}`, R`p = ${pn(F.p)},\qquad W = \dfrac{${n(F.chi2, 3)}}{${F.n} \cdot 3} = ${n(F.W, 3)}`], note: "Bila ada nilai kembar dalam satu anak, χ² dibagi faktor koreksi ties (sama seperti SciPy)."}; }},
+    "4.4": {eq: [R`Z = \dfrac{T^{+} - \frac{n(n+1)}{4}}{\sqrt{\frac{n(n+1)(2n+1)}{24}}}`, R`r = \dfrac{|Z|}{\sqrt{N}},\qquad p_{\text{bonf}} = \min(1,\ 6p)`], vars: [[R`T^{+}`, "jumlah peringkat selisih positif", ""], [R`n`, "jumlah pasangan dengan selisih ≠ 0", ""], [R`r`, "ukuran efek (0,1 kecil · 0,3 sedang · 0,5 besar)", ""], [R`p_{\text{bonf}}`, "p setelah koreksi 6 pasangan", ""]],
+      why: "Makin banyak uji, makin besar peluang menemukan beda karena kebetulan, jadi p dikalikan jumlah pasangan.",
+      ex: () => { const RR = A.matrix(), p = allPairs(RR)[0]; return {title: `Contoh: ${CS[COND[p.a]]} → ${CS[COND[p.b]]}`, lines: [R`T^{+} = ${n(p.Tplus, 1)},\quad T^{-} = ${n(p.Tminus, 1)},\quad n = ${p.n}`, R`Z = \dfrac{${n(p.Tplus, 1)} - ${n(p.n * (p.n + 1) / 4, 1)}}{\sqrt{${n(p.n * (p.n + 1) * (2 * p.n + 1) / 24, 1)}}} = ${n(p.z, 3)}`, R`p = ${pn(p.p)},\quad p_{\text{bonf}} = ${pn(p.pb)},\quad r = \dfrac{${n(Math.abs(p.z), 3)}}{\sqrt{${RR.length}}} = ${n(p.r, 3)}`]}; }},
+    "4.5": {eq: [R`\alpha_{\text{bonf}} = \dfrac{0{,}05}{m}`], vars: [[R`m`, "jumlah uji yang dilakukan", "uji"]],
+      why: "Untuk 6 pasangan Wilcoxon m = 6; untuk tabel sensitivitas (5 daerah × 3 ukuran tambahan) m = 15.",
+      ex: {lines: [R`\dfrac{0{,}05}{6} = 0{,}0083,\qquad \dfrac{0{,}05}{15} = 0{,}0033`]}}
+  };
+
   const STAGES = [T1, T2, T3, T4];
 
   /* ======================================================================= HALAMAN TAHAP */
@@ -572,6 +636,7 @@
     const rerender = () => renderStage(ti, sk);
     G.stepKey = dir => { const n = ALL[idx + dir]; if (n) A.go(`#/t/${n.T.no}/${n.si + 1}`); };
     const opts = S.meta.sids.map((s, i) => `<option value="${s}" ${s === S.sid ? "selected" : ""}>Anak: ${A.short(s)}${A.lowQ(i) ? " ⚠" : ""}</option>`).join("");
+    $("#app").style.setProperty("--tc", T.c);
     $("#app").innerHTML = `
     <div class="appbar" style="background:linear-gradient(135deg,${T.c},${T.d})"><div class="row">
         <button class="back" data-h="#/" title="Beranda">←</button><div class="ic">${T.icon}</div>
@@ -590,12 +655,12 @@
     const sSel = $("[data-sid]"); if (sSel) sSel.onchange = e => { S.sid = e.target.value; A.save(); rerender(); };
     $("[data-roi]").onclick = () => A.openPicker(rerender);
     let K = {sid: S.sid, i: A.si(S.sid)};
-    if (T.child) { try { K.d = await A.anak(S.sid); } catch (e) { $("#EX").innerHTML = `<b>Data anak gagal dimuat.</b> ${e.message}`; return; } if (!L.alive()) return; }
+    if (T.child) { try { K.d = await A.anak(S.sid); if (T.no === 2) K.sg = await A.sinyal(S.sid); } catch (e) { $("#EX").innerHTML = `<b>Data anak gagal dimuat.</b> ${e.message}`; return; } if (!L.alive()) return; }
     const blk = (lab, html) => html ? `<div class="blk"><div class="lab">${lab}</div><p>${html}</p></div>` : "";
-    const kpis = val(St.kpis, K), f = val(St.formula, K);
+    const kpis = val(St.kpis, K);
     $("#EX").innerHTML = `<span class="badge" style="background:${T.c}">Langkah ${T.no}.${sk + 1}</span><h2>${St.t}</h2><div class="lead">${val(St.lead, K)}</div>
       ${blk("Apa yang terjadi", val(St.apa, K))}${blk("Kenapa begitu", val(St.kenapa, K))}${blk("Perumpamaan", val(St.cara, K))}
-      ${f ? `<div class="formula">${f}</div>` : ""}
+      ${fxHTML(FX[`${T.no}.${sk + 1}`], K)}
       ${St.phases ? `<div class="blk"><div class="lab">Urutan animasi</div><ol class="steplist" id="phl">${St.phases.map(p => `<li>${p}</li>`).join("")}</ol></div>` : ""}
       ${kpis ? `<div class="kpis">${kpis.map(k => `<div class="kpi"><div class="v">${k[0]}</div><div class="l">${k[1]}</div></div>`).join("")}</div>` : ""}
       ${St.ref ? `<div class="ref">📚 ${St.ref}</div>` : ""}`;

@@ -46,6 +46,11 @@
     if (!S.anak[sid]) S.anak[sid] = await fetch(`./data/anak/${sid}.json`).then(r => r.json());
     return S.anak[sid];
   }
+  async function sinyal(sid = S.sid) {
+    const k = "_sg_" + sid;
+    if (!S.anak[k]) S.anak[k] = await fetch(`./data/anak/${sid}_sinyal.json`).then(r => r.json());
+    return S.anak[k];
+  }
   const si = sid => S.meta.sids.indexOf(sid);
   const roiList = roi => roi || S.meta.ch;
   function roiName(roi = S.roi) {
@@ -125,17 +130,19 @@
   }
   const SV = p => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const ICON = {
-    data: SV('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'),
-    filter: SV('<path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/>'),
-    wave: SV('<path d="M2 12h4l2-6 4 12 3-9 2 3h5"/>'),
-    chart: SV('<path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6" rx="1"/><rect x="12" y="7" width="3" height="10" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/>'),
-    home: SV('<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'),
-    list: SV('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'),
-    head: SV('<circle cx="12" cy="12" r="8"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="8" cy="14" r="1"/><circle cx="16" cy="14" r="1"/>'),
-    trophy: SV('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>')
+    data: SV('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8 15l2-3 2 2 2-4 2 3"/>'),
+    filter: SV('<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>'),
+    wave: SV('<path d="M3 20h18"/><path d="M4 17c2-8 3-12 5-12s2 9 4 9 2-5 3-5 2 6 4 8"/>'),
+    chart: SV('<path d="M3 20h18"/><path d="M4 18c3 0 4-12 8-12s5 12 8 12"/><path d="M12 7v12" stroke-dasharray="2 2.5"/>'),
+    home: SV('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'),
+    list: SV('<circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h6a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h6"/>'),
+    head: SV('<path d="M12 3a8 8 0 0 0-8 8c0 3 1.6 5.2 3 6.5V21h7v-2h2a2 2 0 0 0 2-2v-2l2-.5-1.6-3.4A8 8 0 0 0 12 3z"/><circle cx="10" cy="9" r=".9"/><circle cx="14" cy="9" r=".9"/><circle cx="12" cy="12.5" r=".9"/>'),
+    trophy: SV('<path d="M3 20h18"/><path d="M4 18c3 0 4-12 8-12s5 12 8 12"/><path d="M12 7v12" stroke-dasharray="2 2.5"/>'),
+    table: SV('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>'),
+    brain: SV('<path d="M9 4.5A2.5 2.5 0 0 0 6.5 7 2.5 2.5 0 0 0 5 11.5a2.5 2.5 0 0 0 1 4.3A2.8 2.8 0 0 0 9 19.5c.9 0 1.6-.4 2-1V5.6A2 2 0 0 0 9 4.5zM15 4.5A2.5 2.5 0 0 1 17.5 7a2.5 2.5 0 0 1 1.5 4.5 2.5 2.5 0 0 1-1 4.3 2.8 2.8 0 0 1-3 3.7c-.9 0-1.6-.4-2-1V5.6a2 2 0 0 1 2-1.1z"/>')
   };
   function bottomNav(active) {
-    const it = [["#/", "Beranda", ICON.home], ["#/t/1/1", "Alur", ICON.list], ["#/t/4/1", "Statistik", ICON.trophy], ["#/data", "Data 27 anak", ICON.data]];
+    const it = [["#/", "Beranda", ICON.home], ["#/t/1/1", "Alur", ICON.list], ["#/t/4/1", "Statistik", ICON.chart], ["#/data", "Data 27 anak", ICON.table]];
     $("#bottomnav").innerHTML = it.map(([h, l, ic]) => `<button class="${active === h ? "on" : ""}" data-h="${h}">${ic}<span>${l}</span></button>`).join("");
     $$("#bottomnav button").forEach(b => b.onclick = () => go(b.dataset.h));
   }
@@ -148,24 +155,24 @@
     const nB = S.meta.sids.filter((_, i) => berger(i).ar > 20).length;
     const nLow = S.meta.sids.filter((_, i) => lowQ(i)).length;
     const banners = [
-      ["#4B3BB0", "Uji kewajaran", `Efek Berger muncul pada ${nB} dari 27 anak`, "Alfa oksipital (O1, Oz, O2) turun lebih dari 20% saat mata dibuka. Ini tanda rekamannya masuk akal.", "#/t/3/5"],
-      ["#1E5FAF", "Uji Friedman · TBR frontal", `χ²(3) = ${fmt(F.chi2, 2)}, p = ${fmtP(F.p)}`, F.p < 0.05 ? "Ada minimal satu kondisi yang berbeda." : "Belum cukup bukti bahwa TBR frontal berbeda antar-kondisi pada 27 anak.", "#/t/4/3"],
-      ["#7A2577", "Median TBR frontal", COND.map((k, c) => `${CS[k]} ${fmt(med[c], 2)}`).join(" · "), "Nilai tengah 27 anak. Ganti kanal di halaman mana pun untuk melihat daerah lain.", "#/t/4/1"],
-      ["#008A10", "Data lengkap di web", "27 anak · 81 rekaman · 91 kanal", `Semua sudah diolah. ${nLow} anak ditandai kualitas rendah (jendela bersih < ${MIN_N}).`, "#/data"]];
-    const tiles = G.STAGES.map((T, i) => `<button class="tile" data-h="#/t/${T.no}/1" style="animation-delay:${i * .06}s"><span class="ic" style="background:${T.c}">${T.icon}<span class="no">${T.no}</span></span><span class="t">${T.short}</span><span class="d">${T.desc}</span><span class="st">${T.steps.length} langkah</span></button>`).join("");
+      ["#6D28D9", "Uji kewajaran", `Efek Berger muncul pada ${nB} dari 27 anak`, "Alfa oksipital (O1, Oz, O2) turun lebih dari 20% saat mata dibuka. Ini tanda rekamannya masuk akal.", "#/t/3/5"],
+      ["#1D4E89", "Uji Friedman · TBR frontal", `χ²(3) = ${fmt(F.chi2, 2)}, p = ${fmtP(F.p)}`, F.p < 0.05 ? "Ada minimal satu kondisi yang berbeda." : "Belum cukup bukti bahwa TBR frontal berbeda antar-kondisi pada 27 anak.", "#/t/4/3"],
+      ["#C2410C", "Median TBR frontal", COND.map((k, c) => `${CS[k]} ${fmt(med[c], 2)}`).join(" · "), "Nilai tengah 27 anak. Ganti kanal di halaman mana pun untuk melihat daerah lain.", "#/t/4/1"],
+      ["#0F766E", "Data lengkap di web", "27 anak · 81 rekaman · 91 kanal", `Semua sudah diolah. ${nLow} anak ditandai kualitas rendah (jendela bersih < ${MIN_N}).`, "#/data"]];
+    const tiles = G.STAGES.map((T, i) => `<button class="tile" data-h="#/t/${T.no}/1" style="--tc:${T.c};animation-delay:${i * .06}s"><span class="no">0${T.no}</span><span class="ic" style="background:${alpha(T.c, .12)};color:${T.c}">${T.icon}</span><span class="t">${T.short}</span><span class="d">${T.desc}</span><span class="st">${T.steps.length} langkah</span></button>`).join("");
     $("#app").innerHTML = `
-    <div class="hero"><div class="brand"><div class="logo">${SV('<path d="M2 12h4l2-6 4 12 3-9 2 3h5"/>').replace('stroke="currentColor"', 'stroke="#00AA13"')}</div>EEG 4 Kondisi<span class="tag">OpenNeuro ds005508 · HBN-EEG</span></div>
+    <div class="hero"><div class="brand"><div class="logo">${ICON.brain}</div>EEG 4 Kondisi<span class="tag">OpenNeuro ds005508 · HBN-EEG</span></div>
       <h1>Rasio Theta/Beta EEG Remaja 12–17 Tahun pada Empat Kondisi</h1>
       <div class="sub">Analisis spektral sinyal EEG saat mata tertutup, mata terbuka, menonton video, dan mengerjakan tugas kognitif. Semua 27 anak sudah diolah, jadi web ini bisa dipakai tanpa file dataset.</div></div>
     <div class="wallet"><div class="stats">
         <div class="stat g"><div class="v">27</div><div class="l">anak, data sudah ada di web</div></div>
         <div class="stat"><div class="v">4</div><div class="l">kondisi per anak (within-subject)</div></div>
         <div class="stat"><div class="v">91</div><div class="l">kanal bisa dipilih</div></div></div>
-      <div class="qa">${[["#/t/1/1", "Mulai", "#00AA13", ICON.data], ["#/t/1/4", "Pilih kanal", "#0F8F7A", ICON.head], ["#/t/4/1", "Statistik", "#2A78D6", ICON.trophy], ["#/data", "Data anak", "#6250D6", ICON.list]].map(([h, l, c, ic]) => `<button data-h="${h}"><span class="ic" style="background:${c}">${ic}</span>${l}</button>`).join("")}</div></div>
+      <div class="qa">${[["#/t/1/1", "Mulai", "#0F766E", ICON.list], ["#/t/1/4", "Pilih kanal", "#C2410C", ICON.head], ["#/t/4/1", "Statistik", "#1D4E89", ICON.chart], ["#/data", "Data anak", "#6D28D9", ICON.table]].map(([h, l, c, ic]) => `<button data-h="${h}"><span class="ic" style="background:${alpha(c, .12)};color:${c}">${ic}</span>${l}</button>`).join("")}</div></div>
     <div class="sect"><h2>4 tahap alur</h2><span class="s">ketuk untuk mulai · ${G.STAGES.reduce((s, T) => s + T.steps.length, 0)} langkah beranimasi</span></div>
     <div class="tiles">${tiles}</div>
     <div class="sect"><h2>Sorotan hasil</h2><span class="s">dihitung langsung dari data</span></div>
-    <div class="banners" id="bn">${banners.map((b, i) => `<div class="banner" data-h="${b[4]}" style="background:linear-gradient(135deg,${b[0]},${alpha(b[0], .82)});animation-delay:${i * .1}s"><span class="go">Lihat →</span><div class="k">${b[1]}</div><div class="h">${b[2]}</div><div class="p">${b[3]}</div></div>`).join("")}</div>
+    <div class="banners" id="bn">${banners.map((b, i) => `<div class="banner" data-h="${b[4]}" style="background:${b[0]};animation-delay:${i * .1}s"><span class="go">Lihat →</span><div class="k">${b[1]}</div><div class="h">${b[2]}</div><div class="p">${b[3]}</div></div>`).join("")}</div>
     <div class="sect"><h2>Ringkasan</h2></div>
     <div class="homegrid">
       <div class="card"><h3>Dari sinyal ke kesimpulan</h3><div class="cap">Klik salah satu tahap</div>
@@ -181,8 +188,8 @@
   function renderData() {
     newLife(); document.body.classList.remove("instage"); bottomNav("#/data");
     const rows = S.meta.sids.map((sid, i) => { const s = S.meta.subs[i], tb = COND.map((_, c) => feat(i, c).TBR), b = berger(i);
-      return `<tr class="click ${lowQ(i) ? "dim" : ""}" data-sid="${sid}"><td><b>${short(sid)}</b></td><td>${s.N}</td><td>${s.bad.rest}/${s.bad.VID}/${s.bad.TASK}</td><td>${s.ica.rest}/${s.ica.VID}/${s.ica.TASK}</td>${tb.map(v => `<td>${fmt(v, 2)}</td>`).join("")}<td class="${b.ar > 20 ? "best" : "bad"}">${fmt(b.ar, 0)}%</td><td>${lowQ(i) ? '<span class="pill" style="background:#FFF1D6;color:#9A6A00">rendah</span>' : '<span class="pill" style="background:#E6F7E8;color:#006B0C">baik</span>'}</td></tr>`; }).join("");
-    $("#app").innerHTML = `<div class="hero" style="padding-bottom:28px"><div class="brand"><button class="back" data-h="#/" style="width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:18px;cursor:pointer">←</button>Data 27 anak</div>
+      return `<tr class="click ${lowQ(i) ? "dim" : ""}" data-sid="${sid}"><td><b>${short(sid)}</b></td><td>${s.N}</td><td>${s.bad.rest}/${s.bad.VID}/${s.bad.TASK}</td><td>${s.ica.rest}/${s.ica.VID}/${s.ica.TASK}</td>${tb.map(v => `<td>${fmt(v, 2)}</td>`).join("")}<td class="${b.ar > 20 ? "best" : "bad"}">${fmt(b.ar, 0)}%</td><td>${lowQ(i) ? '<span class="pill" style="background:#FFF1D6;color:#9A6A00">rendah</span>' : '<span class="pill" style="background:#E3F4F1;color:#134E4A">baik</span>'}</td></tr>`; }).join("");
+    $("#app").innerHTML = `<div class="hero" style="padding-bottom:28px"><div class="brand"><button class="back" data-h="#/" style="width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:18px;cursor:pointer">←</button>Data 27 anak</div>
       <div class="sub" style="margin-top:8px">Semua rekaman sudah diolah dan tersimpan di web. Klik satu baris untuk melihat proses anak itu langkah demi langkah.</div></div>
       <div style="padding:16px 22px;display:flex;flex-direction:column;gap:16px">
       <div class="card"><div class="vh" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="flex:1">Ringkasan per anak</h3><button class="btn" id="chbtn">Kanal: ${roiLab()}</button></div>
@@ -258,5 +265,5 @@
     route();
   }
 
-  G.App = {S, COND, CN, CS, BANDS, BN, SYM, PRESET, PRESET_LAB, OCC, MEAS, MIN_N, STD_EGI, short, si, roiName, roiLab, chLab, chShort, psdOf, bandPow, feat, alphaPeak, berger, lowQ, matrix, anak, snipSig, snipChannels, go, route, bottomNav, save, openPicker, headPicker, pickerHTML, bindPicker, download, csvWide, ICON, SV, boot};
+  G.App = {S, COND, CN, CS, BANDS, BN, SYM, PRESET, PRESET_LAB, OCC, MEAS, MIN_N, STD_EGI, short, si, roiName, roiLab, chLab, chShort, psdOf, bandPow, feat, alphaPeak, berger, lowQ, matrix, anak, sinyal, snipSig, snipChannels, go, route, bottomNav, save, openPicker, headPicker, pickerHTML, bindPicker, download, csvWide, ICON, SV, boot};
 })(window);

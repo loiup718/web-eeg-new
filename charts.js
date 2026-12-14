@@ -12,7 +12,7 @@
   const REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const alpha = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
   function extent(arr, pad = 0.06) { let a = Infinity, b = -Infinity; for (const v of arr) { if (!isFinite(v)) continue; if (v < a) a = v; if (v > b) b = v; } const p = (b - a) * pad || Math.abs(a) * 0.1 || 1; return [a - p, b + p]; }
-  const C = {ink: "#1C1C1C", ink2: "#4A4A4A", mut: "#7A7F7C", line: "#E4E7E5", grid: "#EEF0EF", soft: "#F7F8F7", g: "#00AA13", gd: "#008A10",
+  const C = {ink: "#14213D", ink2: "#3F4A5E", mut: "#6B7486", line: "#E2E6EE", grid: "#EDF0F5", soft: "#F6F8FB", g: "#0F766E", gd: "#115E59",
     red: "#E34948", yellow: "#EDA100", violet: "#6250D6", aqua: "#1BAF7A", blue: "#2A78D6", orange: "#EB6834", gray: "#C9CFCB"};
   const KC = {EC: "#6E56CF", EO: "#2A78D6", VID: "#E8912D", TASK: "#1BAF7A"};
   const BC = {delta: "#8E9AAF", theta: "#6250D6", alpha: "#1BAF7A", beta: "#EB6834", gamma: "#C9CFCB"};
@@ -53,7 +53,7 @@
   }
   const SUP = {"-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹"};
   const logLab = v => { const e = Math.round(Math.log10(v)); if (e >= 4 || e <= -3) return "10" + String(e).split("").map(c => SUP[c]).join(""); return v >= 1 ? thou(v) : String(+v.toPrecision(1)).replace(".", ","); };
-  const FONT = (s = 11.5, w = 500) => `${w} ${s}px "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif`;
+  const FONT = (s = 11.5, w = 500) => `${w} ${s}px "Manrope", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif`;
 
   class Chart {
     constructor(cv, o) {
@@ -73,7 +73,7 @@
       yt.forEach(v => { if (o.grid) { ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(m.l, this.Y(v)); ctx.lineTo(w - m.r, this.Y(v)); ctx.stroke(); }
         ctx.fillStyle = C.mut; ctx.textAlign = "right"; ctx.fillText(o.yfmt ? o.yfmt(v) : (this.ylog ? logLab(v) : fmt(v, o.ydec ?? 0)), m.l - 7, this.Y(v) + 4); });
       if (!o.noxt) xt.forEach(v => { ctx.fillStyle = C.mut; ctx.textAlign = "center"; ctx.fillText(o.xfmt ? o.xfmt(v) : fmt(v, o.xdec ?? 0), this.X(v), h - m.b + 16); });
-      ctx.strokeStyle = "#C9CFCB"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(m.l, h - m.b + .5); ctx.lineTo(w - m.r, h - m.b + .5); ctx.stroke();
+      ctx.strokeStyle = "#C5CCD8"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(m.l, h - m.b + .5); ctx.lineTo(w - m.r, h - m.b + .5); ctx.stroke();
       if (o.xlabel) { ctx.fillStyle = C.mut; ctx.textAlign = "center"; ctx.fillText(o.xlabel, (m.l + w - m.r) / 2, h - 4); }
       if (o.ylabel) { ctx.save(); ctx.translate(12, (m.t + h - m.b) / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = "center"; ctx.fillStyle = C.mut; ctx.fillText(o.ylabel, 0, 0); ctx.restore(); }
       return this;
