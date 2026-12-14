@@ -654,8 +654,8 @@
     $$(".chip.on").forEach(c => c.scrollIntoView({inline: "center", block: "nearest"}));
     const sSel = $("[data-sid]"); if (sSel) sSel.onchange = e => { S.sid = e.target.value; A.save(); rerender(); };
     $("[data-roi]").onclick = () => A.openPicker(rerender);
-    let K = {sid: S.sid, i: A.si(S.sid)};
-    if (T.child) { try { K.d = await A.anak(S.sid); if (T.no === 2) K.sg = await A.sinyal(S.sid); } catch (e) { $("#EX").innerHTML = `<b>Data anak gagal dimuat.</b> ${e.message}`; return; } if (!L.alive()) return; }
+    let K = {sid: S.sid, i: A.si(S.sid), rerender};
+    if (T.child) { try { K.d = await A.anak(S.sid); if (T.no === 2) { K.sg = await A.sinyal(S.sid); K.sd = await Cmp.prep(K.sg, S.rec); } } catch (e) { $("#EX").innerHTML = `<b>Data anak gagal dimuat.</b> ${e.message}`; return; } if (!L.alive()) return; }
     const blk = (lab, html) => html ? `<div class="blk"><div class="lab">${lab}</div><p>${html}</p></div>` : "";
     const kpis = val(St.kpis, K);
     $("#EX").innerHTML = `<span class="badge" style="background:${T.c}">Langkah ${T.no}.${sk + 1}</span><h2>${St.t}</h2><div class="lead">${val(St.lead, K)}</div>
