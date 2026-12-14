@@ -68,12 +68,11 @@
   /* ---------- kontrol statistik bersama ---------- */
   function statCtrl(V, rerender) {
     const el = vcard(V, "Yang diuji", `<button class="btn sm" data-roi>Kanal: ${A.roiLab()}</button>`);
-    const nLow = S.meta.sids.filter((_, i) => A.lowQ(i)).length;
+    S.inclLow = true;   // semua 27 anak selalu disertakan; perbandingan tanpa anak kualitas rendah ada di langkah 4.5
     vb(el).innerHTML = `<div class="ctrl"><span class="lab">Ukuran:</span><select class="sel" data-meas>${Object.entries(A.MEAS).map(([k, m]) => `<option value="${k}" ${k === S.measure ? "selected" : ""}>${m.lab}</option>`).join("")}</select>
-      <label class="btn sm ${S.inclLow ? "on" : ""}" style="cursor:pointer"><input type="checkbox" data-incl ${S.inclLow ? "checked" : ""} style="display:none">${S.inclLow ? "✓ " : ""}Sertakan ${nLow} anak kualitas rendah</label></div>
+</div>
       <div class="note">n = ${A.matrix().length} anak. Kualitas rendah = jendela bersih &lt; ${A.MIN_N} (${S.meta.sids.filter((_, i) => A.lowQ(i)).map(A.short).join(", ")}).</div>`;
     $("[data-meas]", el).onchange = e => { S.measure = e.target.value; A.save(); rerender(); };
-    $("[data-incl]", el).onchange = e => { S.inclLow = e.target.checked; A.save(); rerender(); };
     $("[data-roi]", el).onclick = () => A.openPicker(rerender);
     return el;
   }
@@ -527,7 +526,7 @@
         if (!rois.some(n => n === A.roiName())) rois.push("__cur");
         const el2 = vcard(V, "Sensitivitas: p Friedman untuk daerah × ukuran");
         vb(el2).innerHTML = `<div class="tw"><table class="tbl"><tr><th>Daerah</th>${meases.map(m => `<th>${A.MEAS[m].lab}</th>`).join("")}</tr>${rois.map(rn => { const roi = rn === "__cur" ? S.roi : (A.PRESET[rn] || S.meta.ch); return `<tr class="${rn === A.roiName() || rn === "__cur" ? "hl" : ""}"><td><b>${rn === "__cur" ? "ROI pilihan" : rn}</b></td>${meases.map(m => { const f = Stat.friedman(A.matrix(m, roi).map(r => r.v)); return `<td class="${f.p < .05 / 15 ? "best" : ""}" style="${f.p < .05 ? "font-weight:800" : ""}">${fmtP(f.p)}${f.p < .05 / 15 ? " **" : f.p < .05 ? " *" : ""}</td>`; }).join("")}</tr>`; }).join("")}</table></div>
-          <div class="note">* p &lt; 0,05 · ** lolos Bonferroni untuk 15 uji (5 daerah × 3 ukuran selain TBR utama, α = 0,05/15 = 0,0033). Sertakan/keluarkan anak kualitas rendah memakai tombol di atas.</div>`;
+          <div class="note">* p &lt; 0,05 · ** lolos Bonferroni untuk 15 uji (5 daerah × 3 ukuran selain TBR utama, α = 0,05/15 = 0,0033). Tabel ini memakai semua 27 anak; hasil tanpa anak kualitas rendah ada di kartu berikutnya.</div>`;
         const el3 = vcard(V, "Dengan vs tanpa anak kualitas rendah");
         const fa = Stat.friedman(A.matrix(S.measure, S.roi, true).map(r => r.v)), fb = Stat.friedman(A.matrix(S.measure, S.roi, false).map(r => r.v));
         vb(el3).innerHTML = `<div class="two"><div class="info"><b>Semua anak (n = ${fa.n})</b><br>χ²(3) = ${fmt(fa.chi2, 2)}, p = ${fmtP(fa.p)}, W = ${fmt(fa.W, 3)}</div><div class="info"><b>Tanpa kualitas rendah (n = ${fb.n})</b><br>χ²(3) = ${fmt(fb.chi2, 2)}, p = ${fmtP(fb.p)}, W = ${fmt(fb.W, 3)}</div></div><div class="note">${(fa.p < .05) === (fb.p < .05) ? "Kesimpulan tidak berubah karena anak kualitas rendah." : "Kesimpulan BERUBAH bila anak kualitas rendah dikeluarkan; laporkan keduanya."}</div>`;
