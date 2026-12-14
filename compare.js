@@ -86,6 +86,7 @@
       <div data-top></div>
       ${cfg.traces.map((tr, i) => `<div class="tr" style="color:${tr.titleColor || tr.color}">${tr.label}${tr.small ? `<small>${tr.small}</small>` : ""}</div><div class="frame"><canvas data-c="${i}"></canvas></div>`).join("")}
       <input type="range" data-s min="0" max="${Math.max(0, dur - span)}" step="0.1" value="0" style="margin-top:10px">
+      <div class="note" data-hint style="margin-top:2px"></div>
       <div data-bot></div>${cfg.note ? `<div class="note">${cfg.note}</div>` : ""}`;
     let v0 = cfg.focus !== undefined ? clamp(cfg.focus - T0 - span / 2, 0, Math.max(0, dur - span)) : 0, p = v0, playing = true, last = performance.now();
     const spanWin = (st0, len) => { const a = Math.round((D.t0 - st0) * FS); return [a, a + len]; };
@@ -125,8 +126,24 @@
       if (playing) { p += dt * Math.max(1, span / 10); if (p > v0 + span) { if (v0 + span >= dur - .01) { v0 = 0; p = 0; } else { v0 = Math.min(dur - span, v0 + span); p = v0; } $("[data-s]", el).value = v0; } draw(); }
       requestAnimationFrame(tick); };
     $("[data-pp]", el).onclick = () => { playing = !playing; $("[data-pp]", el).textContent = playing ? "⏸ Jeda" : "▶ Putar"; last = performance.now(); };
-    $("[data-z]", el).onchange = e => { span = Math.min(+e.target.value, dur); v0 = clamp(v0, 0, Math.max(0, dur - span)); p = clamp(p, v0, v0 + span); const s = $("[data-s]", el); s.max = Math.max(0, dur - span); s.value = v0; draw(); };
-    $("[data-s]", el).oninput = e => { v0 = +e.target.value; p = v0; draw(); };
+    const sync = () => { const s = $("[data-s]", el), mx = Math.max(0, dur - span), on = mx > 0.05;
+      s.max = mx; s.value = v0; s.disabled = !on; s.style.opacity = on ? 1 : .45; s.style.cursor = on ? "pointer" : "not-allowed";
+      $("[data-hint]", el).textContent = on ? "Geser: tarik penggeser ini, seret grafik ke kiri/kanan, Shift + roda mouse di atas grafik, atau klik bar rekaman di atas."
+        : "Seluruh rekaman sedang tampil, jadi tidak ada yang bisa digeser. Pilih \"Lebar tampilan\" yang lebih kecil (misalnya 10 s atau 30 s) untuk menggeser."; };
+    const geser = v => { v0 = clamp(v, 0, Math.max(0, dur - span)); p = v0; $("[data-s]", el).value = v0; draw(); };
+    $("[data-z]", el).onchange = e => { span = Math.min(+e.target.value, dur); v0 = clamp(v0, 0, Math.max(0, dur - span)); p = clamp(p, v0, v0 + span); sync(); draw(); };
+    $("[data-s]", el).oninput = e => geser(+e.target.value);
+    // seret grafik untuk menggeser waktu; roda mouse horizontal (atau Shift + roda) juga menggeser
+    el.querySelectorAll("[data-c]").forEach(cv => {
+      cv.style.touchAction = "pan-y"; cv.style.cursor = "grab"; let drag = null;
+      cv.addEventListener("pointerdown", e => { if (dur - span <= 0.05) return; drag = {x: e.clientX, v: v0, w: cv.getBoundingClientRect().width}; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; });
+      cv.addEventListener("pointermove", e => { if (!drag) return; geser(drag.v - (e.clientX - drag.x) / Math.max(50, drag.w - 60) * span); });
+      const lepas = () => { drag = null; cv.style.cursor = "grab"; };
+      cv.addEventListener("pointerup", lepas); cv.addEventListener("pointercancel", lepas);
+      cv.addEventListener("wheel", e => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+        if (!d || dur - span <= 0.05) return; e.preventDefault(); geser(v0 + Math.sign(d) * span * 0.1); }, {passive: false});
+    });
+    sync();
     if (UI.REDUCED) { playing = false; $("[data-pp]", el).textContent = "▶ Putar"; }
     draw(); requestAnimationFrame(tick);
     return {el, api};
@@ -177,7 +194,7 @@
     if (id === "2.1") {
       const rawM = roiOf(D.raw, D.nraw, idx);
       const cutTxt = rec === "rest" ? "blok mata terbuka (≤ 20 s) dan mata tertutup (≤ 40 s); 1 detik setelah instruksi dibuang" : rec === "VID" ? "satu blok dari video_start sampai video_stop" : "satu blok dari percobaan pertama blok 1 sampai kejadian terakhir sebelum jeda";
-      const v = view(V, L, D, RI, {title: "Sebelum vs sesudah dipotong per kondisi", same: true, dom: [0, D.dur], zoom: D.dur,
+      const v = view(V, L, D, RI, {title: "Sebelum vs sesudah dipotong per kondisi", same: true, dom: [0, D.dur], zoom: Math.min(60, D.dur),
         traces: [
           {label: "Sebelum diberi sekat", titleColor: "#B42318", small: `seluruh rekaman ${REC_FILE[rec]} mentah, ${roiTxt}`, color: "#6B7486", sig: rawM, st0: 0},
           {label: "Hasil olahan · 2.1 Potong per kondisi", titleColor: C.g, small: cutTxt, sig: rawM, st0: 0, color: C.ink,
